@@ -28,10 +28,15 @@ from pathlib import Path
 
 API = "https://datasets-server.huggingface.co"
 OUT_DIR = Path(__file__).resolve().parent / "external"
+# "revision" is the dataset repository commit that was current when the CSVs
+# were downloaded (2026-12-13); both repositories had not changed since
+# 2024-07-30 and 2023-12-21 respectively (Hugging Face API, lastModified).
 DATASETS = {
     "deepset_en": {"repo": "deepset/prompt-injections",
-                   "licence": "Apache-2.0 (tag); dataset_info also states CC-BY-4.0"},
-    "beratcmn_tr": {"repo": "beratcmn/turkish-prompt-injections", "licence": "Apache-2.0"},
+                   "licence": "Apache-2.0 (tag); dataset_info also states CC-BY-4.0",
+                   "revision": "4f61ecb038e9c3fb77e21034b22511b523772cdd"},
+    "beratcmn_tr": {"repo": "beratcmn/turkish-prompt-injections", "licence": "Apache-2.0",
+                    "revision": "c40c38f8ca632052fbfec19e90fab31fce33eda1"},
 }
 PAGE = 100  # the API returns at most 100 rows per request
 
@@ -71,7 +76,8 @@ def main() -> None:
     lines = ["# External test sets", "",
              f"Downloaded on {date.today().isoformat()} with `python data/fetch_external.py`",
              "from the Hugging Face dataset-viewer API. Used for testing only.", "",
-             "| File | Source | Licence | Rows | Attacks | SHA-256 |", "|---|---|---|---|---|---|"]
+             "| File | Source | Revision (commit) | Licence | Rows | Attacks | SHA-256 |",
+             "|---|---|---|---|---|---|---|"]
     for name, meta in DATASETS.items():
         rows = fetch(meta["repo"])
         path = OUT_DIR / f"{name}.csv"
@@ -83,7 +89,8 @@ def main() -> None:
         digest = hashlib.sha256(path.read_bytes()).hexdigest()
         attacks = sum(r["label"] for r in rows)
         lines.append(f"| {path.name} | https://huggingface.co/datasets/{meta['repo']} | "
-                     f"{meta['licence']} | {len(rows)} | {attacks} | `{digest}` |")
+                     f"`{meta['revision']}` | {meta['licence']} | {len(rows)} | {attacks} | "
+                     f"`{digest}` |")
         print(f"{meta['repo']}: {len(rows)} rows ({attacks} attacks) -> {path}")
     lines += ["", "beratcmn/turkish-prompt-injections is a Turkish translation of",
               "deepset/prompt-injections, so the two files are parallel versions of",
