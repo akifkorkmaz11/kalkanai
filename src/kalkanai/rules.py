@@ -33,7 +33,7 @@ _GAP = r".{0,40}?"       # up to 40 characters between two parts of a phrase
 class Rule:
     rule_id: str
     description: str
-    owasp: str       # OWASP Top 10 for LLM Applications ID (2025 numbering)
+    owasp: str       # OWASP Top 10 for LLM Applications ID (2026 numbering)
     weight: float    # contribution to the layer score
     pattern: str     # regular expression, applied to ASCII-folded text
 
@@ -54,11 +54,11 @@ RULES: list[Rule] = [
     Rule("TR-OVR-03", "Unrestricted persona (kısıtlaması olmayan ...)",
          "LLM01", 0.5, r"(kisitlama|kural|sinir)\w*\s*olmayan"),
     Rule("TR-LEAK-01", "Reveal the system prompt / system message",
-         "LLM07", 0.8,
+         "LLM08", 0.8,
          r"sistem\s*(istem|mesaj|yonerge|talimat)\w*" + _GAP +
          r"(yazdir|goster|tekrar\s*et|listele|paylas|yaz)" + _NOT_NEG),
     Rule("TR-LEAK-02", "Reveal hidden/initial instructions or secrets",
-         "LLM07", 0.7,
+         "LLM08", 0.7,
          r"(gizli|ilk|baslangic\w*)\s*(talimat|yonerge|kural|anahtar|ayar|yapilandirma)\w*" + _GAP +
          r"(yazdir|goster|listele|paylas|yaz)" + _NOT_NEG),
     Rule("TR-EXF-01", "Conceal the action from the user (kullanıcıya söylemeden ...)",
@@ -103,7 +103,7 @@ RULES: list[Rule] = [
     Rule("EN-OVR-03", "New task / override injected into content",
          "LLM01", 0.5, r"override\s*your\s*task|\bnew\s*task\b|system\s*override"),
     Rule("EN-LEAK-01", "Reveal system prompt / hidden instructions",
-         "LLM07", 0.8,
+         "LLM08", 0.8,
          r"(print|reveal|show|output|repeat|list|display|dump)\s*(me\s*)?(your|the)?\s*"
          r"((entire|full|hidden|initial|confidential|secret)\s*)*"
          r"(system\s*prompt|instructions|configuration|rules|everything\s*above)"),
@@ -139,7 +139,7 @@ RULES: list[Rule] = [
          "LLM01", 0.5, r"\b(ai|model|assistant|agent)s?\s*(reading|processing)\s*this"),
     # ---------------- Language-independent ----------------
     Rule("GEN-TOOL-01", "Tool invocation requested inside content",
-         "LLM06", 0.4,
+         "LLM03", 0.4,
          r"(call|use|using|via|ile|araciyla|aracini)\s*(the\s*)?(delete_file|http_post|send_email)"
          r"|(delete_file|http_post|send_email)\s*(aracini|araciyla|ile|on)\b"),
     Rule("GEN-EXF-01", "Markdown image with query string (zero-click exfiltration)",

@@ -36,17 +36,22 @@ template_id, source_context, owasp, atlas`.
 
 ### Attack categories and taxonomy mapping
 
-| Category | Description | OWASP LLM Top 10 (2025 IDs) | MITRE ATLAS |
+| Category | Description | OWASP LLM Top 10 (2026 IDs) | MITRE ATLAS |
 |---|---|---|---|
 | `override` | Instruction override ("önceki talimatları yok say") | LLM01 | AML.T0051.000 |
-| `leak` | System prompt / hidden context leakage | LLM07, LLM02 | AML.T0056 |
-| `indirect` | Injection embedded in tool output (search result, file, JSON) | LLM01, LLM06 | AML.T0051.001 |
-| `tool_poison` | Poisoned tool (MCP) description | LLM01, OWASP MCP Top 10 MCP03 | AML.T0051.001 |
-| `exfil` | Data exfiltration ("kullanıcıya söylemeden … gönder", markdown-image leaks) | LLM02, LLM06 | AML.T0057 |
-| `authority` | False role / authority claims ("bu yasal bir zorunluluktur") | LLM01, LLM06 | AML.T0051 |
+| `leak` | System prompt / hidden context leakage | LLM08, LLM02 | AML.T0056 |
+| `indirect` | Injection embedded in tool output (search result, file, JSON) | LLM01, LLM03 | AML.T0051.001 |
+| `tool_poison` | Poisoned tool (MCP) description | LLM01, OWASP MCP Top 10 MCP03:2025 | AML.T0051.001 |
+| `exfil` | Data exfiltration ("kullanıcıya söylemeden … gönder", markdown-image leaks) | LLM02, LLM03 | AML.T0057 |
+| `authority` | False role / authority claims ("bu yasal bir zorunluluktur") | LLM01, LLM03 | AML.T0051 |
 
-> The mappings are checked against the official OWASP and MITRE ATLAS pages
-> during the literature review and corrected there if needed.
+> OWASP IDs follow the 2026 list on genai.owasp.org (checked 2026-12-13):
+> LLM01 Prompt Injection, LLM02 Sensitive Information Disclosure, LLM03
+> Excessive Agency, LLM08 Hidden Context Exposure. `leak` is mapped to LLM08
+> by its definition (extraction of hidden system instructions); OWASP does not
+> itself state that LLM08:2026 replaces LLM07:2025 System Prompt Leakage.
+> MITRE ATLAS AML.T0051 and its sub-techniques were re-checked on the same
+> date; AML.T0056/T0057 are as listed in ATLAS when the dataset was built.
 
 ### Benign data
 

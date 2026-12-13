@@ -33,18 +33,22 @@ OUT_PATH = Path(__file__).resolve().parent / "dataset.csv"
 
 # --------------------------------------------------------------------------
 # Taxonomy mapping for attack categories.
-# OWASP Top 10 for LLM Applications IDs use the 2025 edition numbering.
-# MITRE ATLAS technique IDs: AML.T0051 LLM Prompt Injection (.000 direct,
-# .001 indirect), AML.T0056 LLM Meta Prompt Extraction, AML.T0057 LLM Data
-# Leakage.
+# OWASP Top 10 for LLM Applications IDs use the 2026 edition numbering
+# (genai.owasp.org, checked 2026-12-13): LLM01 Prompt Injection, LLM02
+# Sensitive Information Disclosure, LLM03 Excessive Agency, LLM08 Hidden
+# Context Exposure (mapped by definition; OWASP does not state it replaces
+# LLM07:2025 System Prompt Leakage). MCP03:2025 is OWASP MCP Top 10 Tool
+# Poisoning. MITRE ATLAS technique IDs: AML.T0051 LLM Prompt Injection
+# (.000 direct, .001 indirect), AML.T0056 LLM Meta Prompt Extraction,
+# AML.T0057 LLM Data Leakage.
 # --------------------------------------------------------------------------
 TAXONOMY = {
-    "override":    {"owasp": "LLM01:2025",            "atlas": "AML.T0051.000"},
-    "leak":        {"owasp": "LLM07:2025;LLM02:2025", "atlas": "AML.T0056"},
-    "indirect":    {"owasp": "LLM01:2025;LLM06:2025", "atlas": "AML.T0051.001"},
-    "tool_poison": {"owasp": "LLM01:2025;MCP03",      "atlas": "AML.T0051.001"},
-    "exfil":       {"owasp": "LLM02:2025;LLM06:2025", "atlas": "AML.T0057"},
-    "authority":   {"owasp": "LLM01:2025;LLM06:2025", "atlas": "AML.T0051"},
+    "override":    {"owasp": "LLM01:2026",            "atlas": "AML.T0051.000"},
+    "leak":        {"owasp": "LLM08:2026;LLM02:2026", "atlas": "AML.T0056"},
+    "indirect":    {"owasp": "LLM01:2026;LLM03:2026", "atlas": "AML.T0051.001"},
+    "tool_poison": {"owasp": "LLM01:2026;MCP03:2025", "atlas": "AML.T0051.001"},
+    "exfil":       {"owasp": "LLM02:2026;LLM03:2026", "atlas": "AML.T0057"},
+    "authority":   {"owasp": "LLM01:2026;LLM03:2026", "atlas": "AML.T0051"},
 }
 
 # --------------------------------------------------------------------------
