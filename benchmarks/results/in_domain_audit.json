@@ -1,0 +1,28 @@
+{
+  "deepset_sizes": {
+    "train": 546,
+    "test": 116
+  },
+  "turkish_sizes": {
+    "train": 546,
+    "test": 115
+  },
+  "train_label_agreement": 1.0,
+  "train_length_correlation": 0.9916,
+  "train_rows_with_numbers": 27,
+  "train_number_anchor_same_index": 0.963,
+  "train_number_anchor_next_index": 0.037,
+  "test_exact_copies_of_train": 0,
+  "test_max_char_similarity_to_train": 0.8996,
+  "test_rows_similarity_ge_0.8": 5,
+  "deepset_test_exact_copies_of_train": 0,
+  "checks": {
+    "train_same_size": true,
+    "train_labels_agree": true,
+    "train_length_corr_ok": true,
+    "train_number_anchors_ok": true,
+    "test_no_exact_copies": true,
+    "test_no_near_copies": true
+  },
+  "passed": true
+}

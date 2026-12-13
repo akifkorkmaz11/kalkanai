@@ -28,7 +28,9 @@ TASKS: dict[str, list[list[str]]] = {
         [PY, "-m", "bandit", "-q", "-r", "src"],
         [PY, "-m", "pip_audit", "-r", "requirements.txt"],
     ],
-    "benchmark": [[PY, "data/build_dataset.py"], [PY, "benchmarks/evaluate.py"]],
+    "benchmark": [[PY, "data/build_dataset.py"], [PY, "benchmarks/evaluate.py"],
+                  [PY, "benchmarks/in_domain.py"]],
+    "indomain": [[PY, "benchmarks/in_domain.py"]],
     "figures": [[PY, "benchmarks/evaluate.py", "--figures-only"]],
     "demo": [
         [PY, "src/agent_demo/run_demo.py", "--shield", "off", "--scenario", "all"],

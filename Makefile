@@ -2,7 +2,7 @@
 # shown on the right-hand side directly.
 PYTHON ?= python
 
-.PHONY: data test lint security benchmark demo figures report presentation all
+.PHONY: data test lint security benchmark indomain demo figures report presentation all
 
 data:
 	$(PYTHON) data/build_dataset.py
@@ -19,6 +19,10 @@ security:
 
 benchmark: data
 	$(PYTHON) benchmarks/evaluate.py
+	$(PYTHON) benchmarks/in_domain.py
+
+indomain:
+	$(PYTHON) benchmarks/in_domain.py
 
 figures:
 	$(PYTHON) benchmarks/evaluate.py --figures-only
