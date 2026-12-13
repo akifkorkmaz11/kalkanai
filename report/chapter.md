@@ -156,7 +156,7 @@ KalkanAI has one façade and three independent layers (Figure X.1). Text from th
 
 Figure X.1 Overall architecture of the proposed system
 
-**Layer 1 – rules.** 26 regular-expression signatures in three groups: Turkish (TR-\*), English (EN-\*) and generic (GEN-\*, e.g. markdown-image exfiltration, hidden characters). Turkish rules match a stem followed by any suffix (`talimat\w*`, `yok\s*say\w*`, `görmezden\s*gel\w*`) and contain a negation guard, so that "yok saymayın" (do not ignore) does not fire. Each rule has an ID, a description, an OWASP 2026 ID and a weight; the layer score is the sum of matched weights, capped at 1.
+**Layer 1 – rules.** 26 regular-expression signatures in three groups: Turkish (TR-\*), English (EN-\*) and generic (GEN-\*, e.g. markdown-image exfiltration, hidden characters). Turkish rules match a stem followed by any suffix (`talimat\w*`, `yok\s*say\w*`, `görmezden\s*gel\w*`) and contain a negation guard, so that "göz ardı etmeyin" (do not ignore) does not fire. Each rule has an ID, a description, an OWASP 2026 ID and a weight; the layer score is the sum of matched weights, capped at 1.
 
 **Layer 2 – classifier.** A scikit-learn [33] pipeline of TF-IDF over character n-grams (`char_wb`, n = 2–5) and logistic regression (C = 4, balanced class weights), applied to the ASCII-folded text. E-mail addresses and URLs are removed from the classifier input so that the model judges wording, not destinations; long texts are scored in 2,000-character windows and the maximum is used.
 
