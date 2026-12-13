@@ -176,7 +176,7 @@ src/agent_demo/      tools.py, malicious_server.py, naive_agent.py, scenarios.py
 benchmarks/          evaluate.py, stats.py, agent_eval.py, figures.py, results/
 data/                build_dataset.py, dataset.csv, DATASHEET.md, fetch_external.py, external/
 docs/                architecture.md, api.md, user_guide.md
-report/              chapter.md (source), build_docx.py, search_log.md
+report/              chapter.md (source), build_docx.py, check_report.py, search_log.md
 templates/           (not in the repo) put Book_Chapter_Template.docx here
 tests/               pytest unit and integration tests
 docker/Dockerfile    reproducible benchmark run

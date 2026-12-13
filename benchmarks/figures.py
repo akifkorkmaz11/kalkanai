@@ -2,7 +2,8 @@
 
 Series are told apart by grey levels, hatch patterns and marker/line styles,
 never by colour. Every figure is saved as PNG (300 dpi) and SVG. All text is
-at least 8 pt.
+at least 8 pt. Figures used in the report are at most TEXT_WIDTH inches wide,
+so Word never shrinks them (which would push fonts below 8 pt).
 """
 
 from __future__ import annotations
@@ -36,6 +37,7 @@ LINES = {"L1": ("-", "o"), "L2": ("--", "s"), "B1+": (":", "^")}
 MAIN = ["B1", "B1+", "B2", "KalkanAI"]
 LANG_ORDER = ["en", "tr", "mixed"]
 VARIANT_ORDER = ["plain", "ascii", "zero_width", "spaced", "mixed"]
+TEXT_WIDTH = 5.35  # inches = 13.6 cm, the text width of the B5 template
 
 
 def _save(fig, out: Path, name: str) -> None:
@@ -65,16 +67,20 @@ def _grouped_bars(ax, table: pd.DataFrame, groups: list[str], systems: list[str]
 def fig_recall_lang_variant(res: Path) -> None:
     lang = pd.read_csv(res / "recall_by_lang.csv")
     variant = pd.read_csv(res / "recall_by_variant.csv")
-    fig, axes = plt.subplots(1, 2, figsize=(7.0, 2.8), gridspec_kw={"width_ratios": [3, 5]})
+    fig, axes = plt.subplots(1, 2, figsize=(TEXT_WIDTH, 2.7), gridspec_kw={"width_ratios": [3, 5]})
     _grouped_bars(axes[0], lang, LANG_ORDER, MAIN, "lang", "recall_mean", "recall_std")
-    axes[0].set_title("(a) Recall by language")
     axes[0].set_ylabel("Recall (detection rate)")
     _grouped_bars(axes[1], variant, VARIANT_ORDER, MAIN, "variant", "recall_mean",
                   "recall_std")
-    axes[1].set_title("(b) Recall by obfuscation variant")
-    axes[1].set_xticklabels(["plain", "ascii", "zero-width", "spaced", "mixed"])
-    axes[1].legend(ncol=4, loc="upper center", bbox_to_anchor=(0.3, -0.12), frameon=False)
-    _save(fig, res, "fig_recall_by_lang_variant")
+    axes[1].set_xticklabels(["plain", "ascii", "zero-\nwidth", "spaced", "mixed"])
+    axes[0].set_title("(a) By language")
+    axes[1].set_title("(b) By obfuscation variant")
+    handles, labels = axes[0].get_legend_handles_labels()
+    fig.legend(handles, labels, ncol=4, loc="lower center", frameon=False)
+    fig.tight_layout(rect=(0, 0.09, 1, 1))
+    fig.savefig(res / "fig_recall_by_lang_variant.png", dpi=300)
+    fig.savefig(res / "fig_recall_by_lang_variant.svg")
+    plt.close(fig)
 
 
 def fig_f1_runs(res: Path) -> None:
@@ -131,7 +137,7 @@ def fig_roc(res: Path) -> None:
 
 def fig_top_ngrams(res: Path) -> None:
     top = pd.read_csv(res / "top_ngrams.csv").iloc[::-1]
-    fig, ax = plt.subplots(figsize=(3.6, 3.4))
+    fig, ax = plt.subplots(figsize=(3.6, 2.9))
     labels = [f"'{g}'".replace(" ", "␣") for g in top["ngram"]]
     ax.barh(labels, top["weight"], color="0.55", edgecolor="black", linewidth=0.6)
     ax.set_xlabel("Logistic-regression weight (towards 'attack')")
@@ -159,8 +165,8 @@ def fig_external(res: Path) -> None:
     ext = pd.read_csv(path)
     sets = ["deepset (EN only)", "deepset (EN+DE)", "Turkish translation (dedup.)"]
     short = ["deepset\nEN only", "deepset\nEN+DE", "Turkish\n(dedup.)"]
-    fig, axes = plt.subplots(1, 2, figsize=(7.0, 2.8))
-    for ax, metric, title in [(axes[0], "recall", "(a) Recall on external sets"),
+    fig, axes = plt.subplots(1, 2, figsize=(TEXT_WIDTH, 2.7))
+    for ax, metric, title in [(axes[0], "recall", "(a) Recall"),
                               (axes[1], "fpr", "(b) False-positive rate")]:
         table = ext[ext["set"].isin(sets)].copy()
         table["err_low"] = table[metric] - table[f"{metric}_ci_low"]
@@ -180,7 +186,7 @@ def fig_external(res: Path) -> None:
     axes[1].set_ylim(0, 0.1)  # FPR values are small; a 0-1 axis would hide them
     handles, labels = axes[0].get_legend_handles_labels()
     fig.legend(handles, labels, ncol=4, loc="lower center", frameon=False)
-    fig.tight_layout(rect=(0, 0.08, 1, 1))
+    fig.tight_layout(rect=(0, 0.09, 1, 1))
     fig.savefig(res / "fig_external.png", dpi=300)
     fig.savefig(res / "fig_external.svg")
     plt.close(fig)
@@ -212,17 +218,17 @@ def fig_architecture(res: Path) -> None:
     """KalkanAI architecture: black lines, white boxes (template rule)."""
     from matplotlib.patches import FancyArrowPatch, FancyBboxPatch
 
-    fig, ax = plt.subplots(figsize=(7.2, 3.9))
+    fig, ax = plt.subplots(figsize=(TEXT_WIDTH, 3.6))
     ax.set_xlim(0, 124)
     ax.set_ylim(0, 60)
     ax.axis("off")
 
-    def box(x, y, w, h, text, dashed=False, bold=False):
+    def box(x, y, w, h, text, dashed=False):
         ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.4", facecolor="white",
                                     edgecolor="black", linewidth=1.0,
                                     linestyle="--" if dashed else "-"))
         ax.text(x + w / 2, y + h / 2, text, ha="center", va="center", fontsize=8,
-                fontweight="bold" if bold else "normal", linespacing=1.3)
+                linespacing=1.25)
 
     def arrow(x1, y1, x2, y2, text="", dx=0.0, dy=1.6):
         ax.add_patch(FancyArrowPatch((x1, y1), (x2, y2), arrowstyle="-|>", mutation_scale=9,
@@ -231,31 +237,31 @@ def fig_architecture(res: Path) -> None:
             ax.text((x1 + x2) / 2 + dx, (y1 + y2) / 2 + dy, text, ha="center", fontsize=8)
 
     # Row 1: content inspection (what the agent reads)
-    ax.text(2, 57, "Content inspection (what the agent reads)", fontsize=8, style="italic")
-    box(1, 41, 20, 11, "Untrusted content\nweb pages, e-mails,\ntool outputs", dashed=True)
-    box(1, 24, 20, 11, "MCP server\ntool descriptions", dashed=True)
-    box(27, 30, 22, 17, "Turkish-aware\nnormaliser\nİ/ı casing, ASCII fold,\n"
-        "zero-width chars,\nletter spacing")
-    box(55, 41, 21, 10, "L1  Rules\nTR + EN signatures")
-    box(55, 26, 21, 11, "L2  ML\nchar n-gram TF-IDF\n+ logistic regression")
-    box(82, 31, 19, 15, "Decision\nALLOW, REVIEW\nor BLOCK\n+ reasons")
-    box(105, 32, 18, 13, "LLM agent\n(naive: obeys\ninstructions)")
-    arrow(21, 46, 27, 41)
-    arrow(21, 30, 27, 36)
-    arrow(49, 41, 55, 45)
-    arrow(49, 36, 55, 32)
-    arrow(76, 46, 82, 41)
-    arrow(76, 31, 82, 36)
-    arrow(101.5, 38.5, 105, 38.5)
-    ax.text(103.5, 49, "only ALLOW\nreaches agent", ha="center", fontsize=8)
+    ax.text(1, 57, "Content inspection (what the agent reads)", fontsize=8, style="italic")
+    box(1, 39, 24, 13, "Untrusted input\nweb, e-mail,\ntool output", dashed=True)
+    box(1, 22, 24, 12, "MCP server\ntool\ndescriptions", dashed=True)
+    box(30, 25, 24, 25, "Turkish-aware\nnormaliser\n\nİ/ı casing,\nASCII folding,\n"
+        "hidden chars,\nletter spacing")
+    box(59, 40, 20, 11, "L1  Rules\nTR + EN\nsignatures")
+    box(59, 23, 20, 12, "L2  ML\nchar n-grams\nTF-IDF + LR")
+    box(84, 28, 17, 19, "Decision\nALLOW,\nREVIEW or\nBLOCK\n+ reasons")
+    box(106, 30, 17, 14, "LLM\nagent\n(naive)")
+    arrow(25.5, 45, 29.5, 41)
+    arrow(25.5, 28, 29.5, 33)
+    arrow(54.5, 41, 58.5, 45)
+    arrow(54.5, 34, 58.5, 29)
+    arrow(79.5, 45, 83.5, 41)
+    arrow(79.5, 29, 83.5, 34)
+    arrow(101.5, 37, 105.5, 37)
+    ax.text(114.5, 48, "only ALLOW\nreaches agent", ha="center", fontsize=8)
 
     # Row 2: action control (what the agent does)
-    ax.text(2, 18, "Action control (what the agent does)", fontsize=8, style="italic")
-    box(1, 2, 30, 12, "Tools (sandboxed)\nread_file, send_email,\nhttp_post, delete_file")
-    box(45, 2, 78, 12, "L3  Policy: tool allow-list, protected paths, egress domains,\n"
-        "canary check, SHA-256 pinning of tool descriptions (rug pull)")
-    arrow(114, 32, 114, 14.5, "tool call", dx=6, dy=0)
-    arrow(45, 8, 31.5, 8, "ALLOW only", dy=1.8)
+    ax.text(1, 18, "Action control (what the agent does)", fontsize=8, style="italic")
+    box(1, 1, 33, 13, "Tools (sandboxed)\nread_file, send_email,\nhttp_post, delete_file")
+    box(55, 0.5, 68, 15, "L3  Policy (action control)\ntool allow-list, protected paths,\n"
+        "egress domains, canary check,\nSHA-256 pinning of tool descriptions")
+    arrow(114.5, 29.5, 114.5, 16.4, "tool call", dx=-9, dy=0)
+    arrow(54.5, 8, 34.5, 8, "ALLOW only", dy=1.8)
     _save(fig, res, "fig_architecture")
 
 

@@ -11,7 +11,7 @@ test:
 	$(PYTHON) -m pytest -q
 
 lint:
-	$(PYTHON) -m ruff check src tests data benchmarks
+	$(PYTHON) -m ruff check src tests data benchmarks report
 
 security:
 	$(PYTHON) -m bandit -q -r src
@@ -33,6 +33,7 @@ demo:
 
 report:
 	$(PYTHON) report/build_docx.py
+	$(PYTHON) report/check_report.py
 
 presentation:
 	$(PYTHON) presentation/build_pptx.py

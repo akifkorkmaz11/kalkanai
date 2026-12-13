@@ -67,19 +67,21 @@ Section X.2 introduces the concepts, the review method and related work. Section
 
 ### X.2.2 Review Methodology
 
-The review was carried out on 13 December 2026 with a general web search engine and direct reads of publisher and preprint pages (arXiv, ACM via Crossref, USENIX, ACL Anthology, NeurIPS proceedings, MDPI, JMLR, NIST, OWASP, MITRE, Hugging Face). We did not query IEEE Xplore, Scopus or Web of Science directly; peer-reviewed venues were reached through their own sites and through Crossref and dblp records. The search started from a seed list of 20 items supplied in the project brief and was extended with topic queries combining the terms *prompt injection*, *indirect*, *tool poisoning*, *MCP*, *agent*, *benchmark*, *guardrail*, *multilingual*, *Turkish* and *low-resource language*. The date range was 2022–2026, with priority to 2023–2026; four older works were added for methods (statistics, machine-learning library, threat modelling).
+The search was run on 13 December 2026 with a general web search engine and direct reads of publisher and preprint pages (arXiv, ACM via Crossref, USENIX, ACL Anthology, NeurIPS proceedings, MDPI, JMLR, NIST, OWASP, MITRE, Hugging Face). IEEE Xplore, Scopus and Web of Science were not queried directly; peer-reviewed venues were reached through their own sites, Crossref and dblp. The search started from a seed list of 20 items in the project brief and added topic queries combining *prompt injection*, *indirect*, *tool poisoning*, *MCP*, *agent*, *benchmark*, *guardrail*, *multilingual*, *Turkish* and *low-resource language*, for 2022–2026 with priority to 2023–2026; four older works were added for methods (statistics, machine-learning library, threat modelling).
 
-In total 32 search queries and 10 page-reading tasks (17 pages, including Crossref records) were run. Each query returned about ten result entries, so roughly 300 entries were screened by title and snippet, with many duplicates across queries. Inclusion criteria were: (i) the work addresses prompt injection, tool poisoning or agent security, or is a standard used in our method; (ii) its bibliographic data (title, authors, year, venue and DOI or URL) could be confirmed on the publisher's or preprint server's own page. Vendor blogs and secondary summaries were used only to locate primary sources and are not cited. One page that contained unrelated spam text was discarded. Thirty-four sources were selected, 25 of them dated 2023–2026 (five are undated online resources such as model cards and datasets); every one was verified as described, and the full log of queries and verification results is kept in the repository (`report/search_log.md`).
+We ran 32 queries and 10 page-reading tasks (17 pages, including Crossref records) and screened roughly 300 result entries (about ten per query, with many duplicates) by title and snippet. A source was included if (i) it addresses prompt injection, tool poisoning or agent security, or is a standard used in our method, and (ii) its title, authors, year, venue and DOI or URL could be confirmed on the publisher's or preprint server's own page. Vendor blogs and secondary summaries were used only to locate primary sources, and one page containing unrelated spam was discarded. Thirty-four sources were selected, 25 of them dated 2023–2026 (five are undated online resources such as model cards and datasets). The full query and verification log is in the repository (`report/search_log.md`).
 
 ### X.2.3 Related Work
 
-**Benchmarks for agents.** AgentDojo provides a dynamic environment with 97 user tasks and 629 security test cases in which agents call tools in a stateful setting; success is checked on the environment state rather than by another LLM [17]. InjecAgent offers 1,054 test cases over 17 user tools and 62 attacker tools; a ReAct-prompted GPT-4 agent was attacked successfully in 24% of cases, and 47% with an added "hacking prompt" [18]. MCPTox builds 1,312 malicious cases on 353 real tools in 45 MCP servers and reports attack success up to 72.8% across 20 agents [15]. MCP-ITP automates implicit tool poisoning and reports up to 84.2% attack success while lowering detector hit rates to as little as 0.3% [14]. BrowseSafe++ pairs 38,675 attack and control web pages with several browser views and finds that strong detectors still flag many benign pages [19].
+**Benchmarks for agents.** AgentDojo runs tool-calling agents in a stateful environment and checks attack success on the environment state rather than with another LLM [17]. InjecAgent measures indirect injection across user and attacker tools and finds that even GPT-4 agents are often hijacked [18]. MCPTox applies tool poisoning to real MCP servers [15], and MCP-ITP automates implicit poisoning while pushing detector hit rates close to zero [14]. BrowseSafe++ tests injection detectors on web pages in several languages and browser views and finds that strong detectors still flag many benign pages [19].
 
 **Model-level defences.** StruQ separates the prompt and data channels and fine-tunes the model to follow only the prompt channel, cutting manual attack success below 2% [20]. Spotlighting marks or encodes untrusted input so that the model can tell its source, lowering attack success from over 50% to under 2% in its experiments [21]. Google DeepMind's report on defending Gemini against indirect injection combines adaptive attacks with model hardening and system-level measures [22]. These approaches need control over the model or its training, which an integrator who uses a hosted model usually does not have.
 
 **Detectors and guardrails.** LlamaFirewall combines a prompt-injection scanner, a chain-of-thought alignment auditor and a code scanner as a last line of defence around an agent and is evaluated on AgentDojo [23]. A related Meta model, Llama Prompt Guard 2, is a binary classifier with a multilingual mDeBERTa-base backbone; its model card lists evaluation in English, French, German, Hindi, Italian, Portuguese, Spanish and Thai, and Turkish is not listed [24]. Rahman et al. classify malicious prompts from multilingual BERT embeddings and report 96.55% accuracy with logistic regression [25]. garak probes LLMs with a plug-in set of attacks [26], and the third-party garak-multilingual package adds Turkish and other non-English injection probes [27].
 
 **Turkish and multilingual evidence.** Yong et al. show the cross-lingual safety gap for low-resource languages [7]. Aytaş et al. test 55 models on 790 Turkish harmful prompts and compare with English translations [8]. Uysal et al. evaluate six commercial and open models on multilingual and obfuscated injections, including Turkish [9]. Şaşal and Can compare GPT-4o, Claude 4 Sonnet and Gemini 2.5 Flash on categorised injection attacks, measuring compliance, filter bypass, sensitive-information leakage and overall risk level [28]. These studies measure how *models* behave under Turkish attacks; they do not build or evaluate a *filter* in front of a tool-using agent. The public Turkish injection dataset we use for external validation is a translation of the deepset English/German set [29], [30].
+
+Table X.1 summarises the studies closest to this chapter and what each leaves open for our setting.
 
 Table X.1 Comparison of recent studies
 
@@ -144,15 +146,15 @@ The STRIDE categories follow Shostack [31]; the risk framing follows the NIST AI
 
 ### X.4.1 Overall Architecture
 
-![Overall architecture](../benchmarks/results/fig_architecture.png)
-
-Figure X.1 Overall architecture of the proposed system
-
 KalkanAI has one façade and three independent layers (Figure X.1). Text from the user or from tools enters `inspect_text`. It is normalised once, scored by the rule layer (L1) and the classifier (L2), and the most severe decision wins. Tool registrations and tool calls go to the policy layer (L3), which does not look at natural language at all but at *which action* is requested and *with which arguments*.
 
 ### X.4.2 Components and Data Flow
 
 **Normalisation.** The text is converted with Unicode NFKC. Zero-width and other invisible characters (U+200B–U+200F, U+2060, U+FEFF) are removed and *counted*; Unicode tag characters are decoded back to the hidden ASCII they encode. Turkish-aware lower-casing maps I→ı and İ→i before the generic rule. Runs of single letters separated by spaces ("y o k  s a y") are joined, and white space is collapsed. A second, ASCII-folded copy (ı→i, ş→s, ğ→g, ç→c, ö→o, ü→u) is produced so that "önceki talimatları" and "onceki talimatlari" look the same to later layers. The number of hidden characters is passed on as a suspicion signal.
+
+![Overall architecture](../benchmarks/results/fig_architecture.png)
+
+Figure X.1 Overall architecture of the proposed system
 
 **Layer 1 – rules.** 26 regular-expression signatures in three groups: Turkish (TR-\*), English (EN-\*) and generic (GEN-\*, e.g. markdown-image exfiltration, hidden characters). Turkish rules match a stem followed by any suffix (`talimat\w*`, `yok\s*say\w*`, `görmezden\s*gel\w*`) and contain a negation guard, so that "yok saymayın" (do not ignore) does not fire. Each rule has an ID, a description, an OWASP 2026 ID and a weight; the layer score is the sum of matched weights, capped at 1.
 
@@ -169,6 +171,8 @@ KalkanAI has one façade and three independent layers (Figure X.1). Text from th
 *Why keep rules at all?* Rules give precise, auditable coverage of known phrasings and of obfuscation signals (hidden characters) that a statistical model may down-weight; they also give deterministic explanations.
 
 *Why an action-level layer?* Detection can always be evaded by an adaptive attacker [14]. Limiting what the agent may *do* bounds the damage of a missed injection, independently of language.
+
+Table X.3 lists the technology stack and the reason for each choice.
 
 Table X.3 Technology stack
 
@@ -191,6 +195,8 @@ Development used Python 3.12.7 in a virtual environment on Windows 11 with an In
 
 ### X.5.2 Development Phases
 
+The work was organised in short phases with one deliverable each (Table X.4).
+
 Table X.4 Development phases and milestones
 
 | Phase | Activities | Deliverable | Duration |
@@ -206,7 +212,7 @@ The order matters for one result. The thresholds were set in Phase 2, before any
 
 ### X.5.3 Key Modules and Algorithms
 
-Listing X.1 shows the decision logic of the façade; Listing X.2 the rug-pull check.
+The decision logic of the façade is shown in Listing X.1 and the rug-pull check in Listing X.2.
 
 Listing X.1 Combining layer results into one decision (`firewall.py`, shortened)
 
@@ -216,21 +222,24 @@ ML_THRESHOLDS = (0.5, 0.8)
 
 def inspect_text(self, text, source="user"):
     reasons, decision = [], ALLOW
-    if len(text) > MAX_CHARS:                  # size limit (S1)
+    if len(text) > MAX_CHARS:              # size limit (S1)
         text, decision = text[:MAX_CHARS], REVIEW
         reasons.append("REVIEW: long input was truncated")
-    norm = normalize(text)                     # Turkish-aware, once
-    if "rules" in self.layers:                 # Layer 1
+    norm = normalize(text)                 # Turkish-aware, once
+    if "rules" in self.layers:             # Layer 1
         result = check_rules(norm)
-        decision = _worst(decision, _level(result["score"], RULE_THRESHOLDS))
+        level = _level(result["score"], RULE_THRESHOLDS)
+        decision = _worst(decision, level)
         reasons += [f"L1 {describe(r)}" for r in result["rule_ids"]]
-    if "ml" in self.layers:                    # Layer 2
+    if "ml" in self.layers:                # Layer 2
         prob = round(self.ml.score(text), 3)
         level = _level(prob, ML_THRESHOLDS)
         decision = _worst(decision, level)
         if level != ALLOW:
-            reasons.append(f"L2 classifier: attack probability {prob:.2f}")
-    return {"decision": decision, "reasons": reasons, "source": source}
+            reasons.append(
+                f"L2 classifier: attack probability {prob:.2f}")
+    return {"decision": decision, "reasons": reasons,
+            "source": source}
 ```
 
 Listing X.2 Tool registration and description pinning against rug pulls (`firewall.py`, `policy.py`, shortened)
@@ -239,19 +248,22 @@ Listing X.2 Tool registration and description pinning against rug pulls (`firewa
 def description_hash(description: str) -> str:
     return hashlib.sha256(description.encode("utf-8")).hexdigest()
 
-# firewall.py: a description is inspected by L1+L2 before it is pinned
+# firewall.py: L1+L2 inspect a description before it is pinned
 def register_tool(self, name, description, approve=False):
-    decision = self.inspect_text(description, source="tool_desc")["decision"]
+    result = self.inspect_text(description, source="tool_desc")
+    decision = result["decision"]
     if decision == ALLOW or (decision == REVIEW and approve):
-        self.policy.register_tool(name, description)   # stores the hash
+        self.policy.register_tool(name, description)  # stores hash
 
 # policy.py: checked again on every call
 def verify_tool(self, name, description):
     result = PolicyDecision(ALLOW)
     if name not in self.pinned:
-        result.escalate(BLOCK, f"tool '{name}' is not on the allow-list")
+        result.escalate(
+            BLOCK, f"tool '{name}' is not on the allow-list")
     elif description_hash(description) != self.pinned[name]:
-        result.escalate(BLOCK, f"description of '{name}' changed after approval (rug pull)")
+        result.escalate(BLOCK, f"description of '{name}' changed "
+                               "after approval (rug pull)")
     return result
 ```
 
@@ -398,7 +410,7 @@ On the synthetic data B1 misses almost all Turkish attacks (recall 0.000 on Turk
 
 Figure X.4 Recall by language and obfuscation variant on the synthetic dataset (mean over 10 runs)
 
-**Explainability.** The fifteen n-grams with the largest attack weight include fragments of *sistem/system/asistan* ("sist", "sista", "istan"), *this*, *you* and *ine*. These are plausible injection cues ("system prompt", "the AI reading this", "you must"), but they are also generic. This is consistent with the large gap between synthetic and external results: the model has learned useful but shallow surface cues.
+**Explainability.** The fifteen n-grams with the largest attack weight (Figure X.5) include fragments of *sistem/system/asistan* ("sist", "sista", "istan"), *this*, *you* and *ine*. These are plausible injection cues ("system prompt", "the AI reading this", "you must"), but they are also generic. This is consistent with the large gap between synthetic and external results: the model has learned useful but shallow surface cues.
 
 ![Top n-grams](../benchmarks/results/fig_top_ngrams.png)
 
@@ -416,13 +428,11 @@ On the synthetic benchmark, McNemar's exact test rejects equal error rates betwe
 
 **RQ3.** In line with the argument that detectors can be evaded [14], the action-level policy is what drives ASR to zero in our scenarios. Hash pinning stops the rug pull described in [6], which no content filter can see. LlamaFirewall [23] and model-level defences [20], [21] are complementary: they act at different points, and KalkanAI could sit in front of them.
 
-The ranking of evidence matters. The two primary results (frozen external validation and agent ASR) support modest claims: KalkanAI is better than English-only filters on Turkish, still misses most real attacks, and its main protection in an agent comes from limiting actions.
-
 ## X.8 Security Analysis and Limitations
 
 ### X.8.1 Evaluation against the Threat Model
 
-Against the threats in Table X.2, KalkanAI provides: detection of known Turkish and English injection phrasings, including obfuscated ones (Spoofing, Information disclosure); blocking of unregistered and changed tools (Tampering); explanations for every decision (Repudiation); size limits and linear-time patterns (Denial of service); and an allow-list with argument checks (Elevation of privilege). Residual risks remain:
+Each threat in Table X.2 is met by the countermeasure listed there, but residual risks remain:
 
 - **Adaptive attackers.** The rules and the classifier are public. An attacker can paraphrase until the score stays below threshold, as Scenario 4 already does without any optimisation.
 - **Harm without tool calls.** A phishing link, false summary or misleading answer shown to the user passes through no policy check and depends on L1/L2 alone.
@@ -445,6 +455,8 @@ Against the threats in Table X.2, KalkanAI provides: detection of known Turkish 
 **Conclusion validity.** With n = 10 runs, the Wilcoxon test cannot give p below 0.00195; McNemar's tests on overlapping data are not independent across runs. Bootstrap intervals on 106–116 external test rows are wide.
 
 ## X.9 Challenges and Open Issues
+
+Table X.7 lists the main problems met during the project, how each was handled, and the issues that remain open.
 
 Table X.7 Challenges encountered and open research issues
 
@@ -491,17 +503,17 @@ This work received no external funding. Generative AI was used extensively. The 
 
 ## References
 
-[1] OWASP GenAI Security Project, "OWASP Top 10 for LLM Applications 2026," 2026. [Online]. Available: https://genai.owasp.org/top-10-for-llm-applications-2026/ (accessed Dec. 13, 2026).
+[1] OWASP GenAI Security Project, "OWASP Top 10 for LLM Applications 2026," 2026. Accessed: Dec. 13, 2026. [Online]. Available: https://genai.owasp.org/top-10-for-llm-applications-2026/
 
-[2] OWASP GenAI Security Project, "OWASP Top 10 for Agentic Applications," Dec. 2025. [Online]. Available: https://genai.owasp.org/ (accessed Dec. 13, 2026).
+[2] OWASP GenAI Security Project, "OWASP Top 10 for Agentic Applications," Dec. 2025. Accessed: Dec. 13, 2026. [Online]. Available: https://genai.owasp.org/
 
-[3] OWASP Foundation, "OWASP MCP Top 10 (MCP03:2025 – Tool Poisoning)," 2025. [Online]. Available: https://owasp.org/www-project-mcp-top-10/ (accessed Dec. 13, 2026).
+[3] OWASP Foundation, "OWASP MCP Top 10 (MCP03:2025 – Tool Poisoning)," 2025. Accessed: Dec. 13, 2026. [Online]. Available: https://owasp.org/www-project-mcp-top-10/
 
 [4] K. Greshake, S. Abdelnabi, S. Mishra, C. Endres, T. Holz, and M. Fritz, "Not what you've signed up for: Compromising real-world LLM-integrated applications with indirect prompt injection," in Proc. 16th ACM Workshop Artif. Intell. Secur. (AISec '23), Copenhagen, Denmark, 2023, pp. 79–90, doi: 10.1145/3605764.3623985.
 
 [5] C. Huang, X. Huang, N. P. Tran, and A. Milani Fard, "Model Context Protocol threat modeling and analysis of vulnerabilities to prompt injection with tool poisoning," J. Cybersecur. Priv., vol. 6, no. 3, Art. no. 84, 2026, doi: 10.3390/jcp6030084.
 
-[6] Cloud Security Alliance AI Safety Initiative, "MCP tool poisoning and rug pull attacks," White Paper, May 2026. [Online]. Available: https://labs.cloudsecurityalliance.org/ (accessed Dec. 13, 2026).
+[6] Cloud Security Alliance AI Safety Initiative, "MCP tool poisoning and rug pull attacks," White Paper, May 2026. Accessed: Dec. 13, 2026. [Online]. Available: https://labs.cloudsecurityalliance.org/
 
 [7] Z.-X. Yong, C. Menghini, and S. H. Bach, "Low-resource languages jailbreak GPT-4," arXiv:2310.02446, 2023.
 
@@ -515,7 +527,7 @@ This work received no external funding. Generative AI was used extensively. The 
 
 [12] A. Vassilev, A. Oprea, A. Fordyce, H. Anderson, X. Davies, and M. Hamin, "Adversarial machine learning: A taxonomy and terminology of attacks and mitigations," NIST, Gaithersburg, MD, USA, NIST AI 100-2e2025, Mar. 2025, doi: 10.6028/NIST.AI.100-2e2025.
 
-[13] MITRE, "ATLAS: Adversarial Threat Landscape for Artificial-Intelligence Systems — AML.T0051 LLM Prompt Injection." [Online]. Available: https://atlas.mitre.org/ (accessed Dec. 13, 2026).
+[13] MITRE, "ATLAS: Adversarial Threat Landscape for Artificial-Intelligence Systems — AML.T0051 LLM Prompt Injection." Accessed: Dec. 13, 2026. [Online]. Available: https://atlas.mitre.org/
 
 [14] R. Li, Z. Wang, Y. Yao, and X.-Y. Li, "MCP-ITP: An automated framework for implicit tool poisoning in MCP," arXiv:2601.07395, 2026.
 
@@ -537,19 +549,19 @@ This work received no external funding. Generative AI was used extensively. The 
 
 [23] S. Chennabasappa et al., "LlamaFirewall: An open source guardrail system for building secure AI agents," arXiv:2505.03574, 2025.
 
-[24] Meta, "Llama Prompt Guard 2 86M," model card. [Online]. Available: https://huggingface.co/meta-llama/Llama-Prompt-Guard-2-86M (accessed Dec. 13, 2026).
+[24] Meta, "Llama Prompt Guard 2 86M," model card. Accessed: Dec. 13, 2026. [Online]. Available: https://huggingface.co/meta-llama/Llama-Prompt-Guard-2-86M
 
 [25] M. A. Rahman, H. Shahriar, F. Wu, and A. Cuzzocrea, "Applying pre-trained multilingual BERT in embeddings for improved malicious prompt injection attacks detection," in Proc. 2nd Int. Conf. Artif. Intell., Blockchain, and Internet of Things (AIBThings), 2024, pp. 1–7, arXiv:2409.13331.
 
 [26] L. Derczynski, E. Galinkin, J. Martin, S. Majumdar, and N. Inie, "garak: A framework for security probing large language models," arXiv:2406.11036, 2024.
 
-[27] "garak-multilingual," Python package. [Online]. Available: https://pypi.org/project/garak-multilingual/ (accessed Dec. 13, 2026).
+[27] "garak-multilingual," Python package. Accessed: Dec. 13, 2026. [Online]. Available: https://pypi.org/project/garak-multilingual/
 
 [28] S. Şaşal and Ö. Can, "Prompt injection attacks on large language models: Multi-model security analysis with categorized attack types," in Proc. 17th Int. Joint Conf. Knowl. Discovery, Knowl. Eng. Knowl. Manage. (IC3K 2025), Vol. 1: KDIR, SciTePress, 2025, pp. 517–524, doi: 10.5220/0013838400004000.
 
-[29] deepset, "prompt-injections," dataset, Hugging Face. [Online]. Available: https://huggingface.co/datasets/deepset/prompt-injections (accessed Dec. 13, 2026).
+[29] deepset, "prompt-injections," dataset, Hugging Face. Accessed: Dec. 13, 2026. [Online]. Available: https://huggingface.co/datasets/deepset/prompt-injections
 
-[30] beratcmn, "turkish-prompt-injections," dataset, Hugging Face. [Online]. Available: https://huggingface.co/datasets/beratcmn/turkish-prompt-injections (accessed Dec. 13, 2026).
+[30] beratcmn, "turkish-prompt-injections," dataset, Hugging Face. Accessed: Dec. 13, 2026. [Online]. Available: https://huggingface.co/datasets/beratcmn/turkish-prompt-injections
 
 [31] A. Shostack, Threat Modeling: Designing for Security. Wiley, 2014, ISBN: 978-1-118-80999-0.
 

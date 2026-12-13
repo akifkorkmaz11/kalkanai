@@ -29,3 +29,7 @@ PROGRESS.md
 
 # Course report template: not ours to redistribute; keep it local only
 templates/
+
+# Built report files (contain the course template's layout); rebuild with `make report`
+report/*.docx
+report/*.pdf

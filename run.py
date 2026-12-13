@@ -36,7 +36,7 @@ TASKS: dict[str, list[list[str]]] = {
         [PY, "src/agent_demo/run_demo.py", "--shield", "off", "--scenario", "all"],
         [PY, "src/agent_demo/run_demo.py", "--shield", "on", "--scenario", "all"],
     ],
-    "report": [[PY, "report/build_docx.py"]],
+    "report": [[PY, "report/build_docx.py"], [PY, "report/check_report.py"]],
     "presentation": [[PY, "presentation/build_pptx.py"]],
 }
 # "all" runs other tasks in order.
