@@ -1,5 +1,7 @@
 """Build report/KalkanAI_Chapter.docx from report/chapter.md using the
 book-chapter template (templates/Book_Chapter_Template.docx).
+The template is not part of the repository (templates/ is git-ignored);
+place your own copy there before building.
 
 The full builder is implemented in Stage 6. Author details live ONLY in the
 AUTHOR CONFIG block below, so they can be changed in one place.

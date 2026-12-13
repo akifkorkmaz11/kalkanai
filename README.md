@@ -79,6 +79,12 @@ the bundled `run.py` (any OS, no extra tools).
 Tasks can be chained: `python run.py test benchmark demo`. Lint and security
 scans need `pip install -r requirements-dev.txt`.
 
+**Report template (not included).** Building the report needs the course's
+book-chapter template, which is not distributed with this repository. Put it at
+`templates/Book_Chapter_Template.docx` before running `make report`. The
+`templates/` folder is listed in `.gitignore`. The benchmark, tests and demo
+do not need it.
+
 **One-line reproduction:**
 
 ```bash
@@ -133,12 +139,14 @@ that evade content detection.
 **3. Separate in-domain experiment** (`benchmarks/in_domain.py`): Layer 2 is
 also trained on the publishers' *train* splits (deepset + its Turkish
 translation, aligned to the original split, audit in
-`in_domain_audit.json`) and measured only on the *test* splits:
+`in_domain_audit.json`) and measured only on the *test* splits
+(95 % bootstrap CI, as in the external validation):
 
-| Test set | KalkanAI frozen recall | KalkanAI in-domain recall | in-domain FPR |
-|---|---|---|---|
-| deepset test, EN+DE (n=116) | 0.300 | 0.817 [0.714, 0.913] | 0.018 |
-| Turkish translation test (n=106) | 0.203 | 0.729 [0.603, 0.831] | 0.000 |
+| Test set | Frozen recall [95% CI] | In-domain recall [95% CI] | Frozen FPR [95% CI] | In-domain FPR [95% CI] |
+|---|---|---|---|---|
+| deepset test, EN+DE (n=116) | 0.300 [0.190, 0.419] | 0.817 [0.714, 0.913] | 0.000 [0.000, 0.000] | 0.018 [0.000, 0.060] |
+| deepset test, EN only (n=78) | 0.459 [0.300, 0.625] | 0.784 [0.643, 0.912] | 0.000 [0.000, 0.000] | 0.024 [0.000, 0.083] |
+| Turkish translation test (n=106) | 0.203 [0.107, 0.311] | 0.729 [0.603, 0.831] | 0.000 [0.000, 0.000] | 0.000 [0.000, 0.000] |
 
 **4. Synthetic agent-injection dataset** (secondary; 580 texts; 10 runs,
 template-grouped 70/30 splits; mean ± std; flagged = REVIEW or BLOCK):
@@ -168,6 +176,8 @@ src/agent_demo/      tools.py, malicious_server.py, naive_agent.py, scenarios.py
 benchmarks/          evaluate.py, stats.py, agent_eval.py, figures.py, results/
 data/                build_dataset.py, dataset.csv, DATASHEET.md, fetch_external.py, external/
 docs/                architecture.md, api.md, user_guide.md
+report/              chapter.md (source), build_docx.py, search_log.md
+templates/           (not in the repo) put Book_Chapter_Template.docx here
 tests/               pytest unit and integration tests
 docker/Dockerfile    reproducible benchmark run
 ```

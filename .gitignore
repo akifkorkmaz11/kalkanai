@@ -26,3 +26,6 @@ Thumbs.db
 ~$*.pptx
 # Session hand-over note (local only)
 PROGRESS.md
+
+# Course report template: not ours to redistribute; keep it local only
+templates/

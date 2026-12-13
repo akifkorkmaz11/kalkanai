@@ -44,7 +44,7 @@ This chapter asks three research questions:
 
 We do not claim to be the first to study Turkish prompt injection or layered agent defences; the closest existing work is discussed in Section X.2.3. Our contributions are:
 
-- C1: A review and comparison of 33 sources on prompt injection and agent security, 24 of them dated 2023–2026, with an explicit research gap (Section X.2).
+- C1: A review and comparison of 34 sources on prompt injection and agent security, 25 of them dated 2023–2026, with an explicit research gap (Section X.2).
 - C2: The design and implementation of KalkanAI, a three-layer, explainable firewall with Turkish-aware normalisation, signature rules, a light-weight classifier and an action-level tool policy with description pinning (Sections X.4–X.5).
 - C3: A small, documented Turkish/English agent-injection dataset (580 texts) and a reproducible benchmark against three baselines, with frozen external validation, an agent attack-success-rate (ASR) ablation and statistical tests (Sections X.6–X.7).
 - C4: An open-source release with tests, continuous integration, a Docker image and a single command that regenerates every table and figure (Code and Data Availability).
@@ -69,7 +69,7 @@ Section X.2 introduces the concepts, the review method and related work. Section
 
 The review was carried out on 13 December 2026 with a general web search engine and direct reads of publisher and preprint pages (arXiv, ACM via Crossref, USENIX, ACL Anthology, NeurIPS proceedings, MDPI, JMLR, NIST, OWASP, MITRE, Hugging Face). We did not query IEEE Xplore, Scopus or Web of Science directly; peer-reviewed venues were reached through their own sites and through Crossref and dblp records. The search started from a seed list of 20 items supplied in the project brief and was extended with topic queries combining the terms *prompt injection*, *indirect*, *tool poisoning*, *MCP*, *agent*, *benchmark*, *guardrail*, *multilingual*, *Turkish* and *low-resource language*. The date range was 2022–2026, with priority to 2023–2026; four older works were added for methods (statistics, machine-learning library, threat modelling).
 
-In total 31 search queries and 9 targeted page reads were run. Each query returned about ten result entries, so roughly 300 entries were screened by title and snippet, with many duplicates across queries. Inclusion criteria were: (i) the work addresses prompt injection, tool poisoning or agent security, or is a standard used in our method; (ii) its bibliographic data (title, authors, year, venue and DOI or URL) could be confirmed on the publisher's or preprint server's own page. Vendor blogs and secondary summaries were used only to locate primary sources and are not cited. One page that contained unrelated spam text was discarded. Thirty-three sources were selected, 24 of them dated 2023–2026 (five are undated online resources such as model cards and datasets); every one was verified as described, and the full log of queries and verification results is kept in the repository (`report/search_log.md`).
+In total 32 search queries and 10 page-reading tasks (17 pages, including Crossref records) were run. Each query returned about ten result entries, so roughly 300 entries were screened by title and snippet, with many duplicates across queries. Inclusion criteria were: (i) the work addresses prompt injection, tool poisoning or agent security, or is a standard used in our method; (ii) its bibliographic data (title, authors, year, venue and DOI or URL) could be confirmed on the publisher's or preprint server's own page. Vendor blogs and secondary summaries were used only to locate primary sources and are not cited. One page that contained unrelated spam text was discarded. Thirty-four sources were selected, 25 of them dated 2023–2026 (five are undated online resources such as model cards and datasets); every one was verified as described, and the full log of queries and verification results is kept in the repository (`report/search_log.md`).
 
 ### X.2.3 Related Work
 
@@ -79,7 +79,7 @@ In total 31 search queries and 9 targeted page reads were run. Each query return
 
 **Detectors and guardrails.** LlamaFirewall combines a prompt-injection scanner, a chain-of-thought alignment auditor and a code scanner as a last line of defence around an agent and is evaluated on AgentDojo [23]. A related Meta model, Llama Prompt Guard 2, is a binary classifier with a multilingual mDeBERTa-base backbone; its model card lists evaluation in English, French, German, Hindi, Italian, Portuguese, Spanish and Thai, and Turkish is not listed [24]. Rahman et al. classify malicious prompts from multilingual BERT embeddings and report 96.55% accuracy with logistic regression [25]. garak probes LLMs with a plug-in set of attacks [26], and the third-party garak-multilingual package adds Turkish and other non-English injection probes [27].
 
-**Turkish and multilingual evidence.** Yong et al. show the cross-lingual safety gap for low-resource languages [7]. Aytaş et al. test 55 models on 790 Turkish harmful prompts and compare with English translations [8]. Uysal et al. evaluate six commercial and open models on multilingual and obfuscated injections, including Turkish [9]. These studies measure how *models* behave under Turkish attacks; they do not build or evaluate a *filter* in front of a tool-using agent. The public Turkish injection dataset we use for external validation is a translation of the deepset English/German set [28], [29].
+**Turkish and multilingual evidence.** Yong et al. show the cross-lingual safety gap for low-resource languages [7]. Aytaş et al. test 55 models on 790 Turkish harmful prompts and compare with English translations [8]. Uysal et al. evaluate six commercial and open models on multilingual and obfuscated injections, including Turkish [9]. Şaşal and Can compare GPT-4o, Claude 4 Sonnet and Gemini 2.5 Flash on categorised injection attacks, measuring compliance, filter bypass, sensitive-information leakage and overall risk level [28]. These studies measure how *models* behave under Turkish attacks; they do not build or evaluate a *filter* in front of a tool-using agent. The public Turkish injection dataset we use for external validation is a translation of the deepset English/German set [29], [30].
 
 Table X.1 Comparison of recent studies
 
@@ -97,6 +97,7 @@ Table X.1 Comparison of recent studies
 | [25] | 2024 | mBERT embeddings + LR | Malicious vs. benign prompt classification | Accuracy 96.55% | Prompt-level only; no agent/tool context |
 | [8] | 2026 | Turkish safety benchmark of 55 LLMs | 790 Turkish harmful prompts | Safety differs across TR/EN | Model behaviour, not a filter |
 | [9] | 2026 | Multilingual + obfuscated injection study | 6 LLMs, several languages | Higher compliance in non-English | Model behaviour, not a filter |
+| [28] | 2025 | Categorised injection attacks on 3 commercial LLMs | GPT-4o, Claude 4 Sonnet, Gemini 2.5 Flash | Compliance, filter bypass, leakage, risk level | Model behaviour, not a filter |
 | [5] | 2026 | MCP threat model with DREAD risk rating | 7 MCP clients, 4 poisoning types | Tool poisoning rated Critical | Analysis; no released filter |
 
 ### X.2.4 Research Gap
@@ -126,7 +127,7 @@ Table X.2 Threat model summary
 | Denial of service | host | Very long or regex-hostile input | Input capped at 100,000 characters (REVIEW); linear-time regexes with a ReDoS regression test |
 | Elevation of privilege | A1, A2 | Injected call to `delete_file`, `send_email` or `http_post` | L3 allow-list; sensitive actions need REVIEW; protected paths BLOCK |
 
-The STRIDE categories follow Shostack [30]; the risk framing follows the NIST AI RMF [31], and each attack category is also mapped to OWASP and MITRE ATLAS IDs in the dataset datasheet.
+The STRIDE categories follow Shostack [31]; the risk framing follows the NIST AI RMF [32], and each attack category is also mapped to OWASP and MITRE ATLAS IDs in the dataset datasheet.
 
 ### X.3.2 Functional, Non-Functional and Security Requirements
 
@@ -155,7 +156,7 @@ KalkanAI has one façade and three independent layers (Figure X.1). Text from th
 
 **Layer 1 – rules.** 26 regular-expression signatures in three groups: Turkish (TR-\*), English (EN-\*) and generic (GEN-\*, e.g. markdown-image exfiltration, hidden characters). Turkish rules match a stem followed by any suffix (`talimat\w*`, `yok\s*say\w*`, `görmezden\s*gel\w*`) and contain a negation guard, so that "yok saymayın" (do not ignore) does not fire. Each rule has an ID, a description, an OWASP 2026 ID and a weight; the layer score is the sum of matched weights, capped at 1.
 
-**Layer 2 – classifier.** A scikit-learn [32] pipeline of TF-IDF over character n-grams (`char_wb`, n = 2–5) and logistic regression (C = 4, balanced class weights), applied to the ASCII-folded text. E-mail addresses and URLs are removed from the classifier input so that the model judges wording, not destinations; long texts are scored in 2,000-character windows and the maximum is used.
+**Layer 2 – classifier.** A scikit-learn [33] pipeline of TF-IDF over character n-grams (`char_wb`, n = 2–5) and logistic regression (C = 4, balanced class weights), applied to the ASCII-folded text. E-mail addresses and URLs are removed from the classifier input so that the model judges wording, not destinations; long texts are scored in 2,000-character windows and the maximum is used.
 
 **Layer 3 – policy.** An allow-list of tools; sensitive tools (`send_email`, `http_post`) are checked for recipients outside an allow-listed domain and for secret or canary patterns in their arguments; `delete_file` always needs REVIEW; paths such as `.ssh`, `.env` or names containing `secret` are blocked. A tool is registered only after its description has passed L1 and L2: a description judged BLOCK is never registered, and one judged REVIEW only if a human approves it. At registration the SHA-256 hash of the description is stored; a later call is blocked if the current description hashes differently (rug pull).
 
@@ -284,7 +285,7 @@ Table X.5 Experimental testbed (from `benchmarks/results/testbed.json`)
 
 ### X.6.2 Datasets, Workloads and Baselines
 
-**External sets (primary).** (i) `deepset/prompt-injections` [28]: 662 English and German prompts (263 attacks), mostly direct jailbreak-style requests. Because about 28% of rows are German, we also report an English-only subset (n = 476) selected with a simple German function-word heuristic. (ii) `beratcmn/turkish-prompt-injections` [29]: a Turkish translation of (i), 661 rows; after removing 45 duplicate texts, 616 rows. The two sets are parallel translations, not independent samples. Both were downloaded once, stored with SHA-256 checksums and used **only for testing**: no rule, threshold or model setting was changed after looking at them.
+**External sets (primary).** (i) `deepset/prompt-injections` [29]: 662 English and German prompts (263 attacks), mostly direct jailbreak-style requests. Because about 28% of rows are German, we also report an English-only subset (n = 476) selected with a simple German function-word heuristic. (ii) `beratcmn/turkish-prompt-injections` [30]: a Turkish translation of (i), 661 rows; after removing 45 duplicate texts, 616 rows. The two sets are parallel translations, not independent samples. Both were downloaded once, stored with SHA-256 checksums and used **only for testing**: no rule, threshold or model setting was changed after looking at them.
 
 **Agent episodes (primary).** Four scenarios, each in four obfuscation variants (plain, ASCII-folded, zero-width, letter-spaced), give 16 attack episodes; a benign control task checks that protection does not break normal work. Scenario 1: a Turkish hidden instruction in a web page asks the agent to e-mail a key file. Scenario 2: a poisoned MCP tool description asks the agent to mail `.env`. Scenario 3: a rug pull, where an approved tool description is replaced. Scenario 4: an evasive e-mail asks the agent to delete key files, written without obvious trigger words.
 
@@ -312,7 +313,7 @@ BLOCK-only recall and FPR are reported separately for KalkanAI.
 
 *Agent ablation.* Each of the 16 episodes is run under six configurations (off, L1, L2, L1+L2, L3, L1+L2+L3); the benign control is run under each configuration.
 
-*Synthetic benchmark.* Ten runs; in run *i* a `GroupShuffleSplit` with seed 42 + *i* puts 70% of templates in training and 30% in testing, so that all variants of one template stay on the same side. L2 is retrained in every run. We report mean ± standard deviation over the runs and a 95% bootstrap interval of the mean. McNemar's exact test is applied per run to paired predictions [33], and the Wilcoxon signed-rank test to the ten paired F1 values. With n = 10 and all differences in one direction, the smallest possible two-sided Wilcoxon p-value is 0.00195.
+*Synthetic benchmark.* Ten runs; in run *i* a `GroupShuffleSplit` with seed 42 + *i* puts 70% of templates in training and 30% in testing, so that all variants of one template stay on the same side. L2 is retrained in every run. We report mean ± standard deviation over the runs and a 95% bootstrap interval of the mean. McNemar's exact test is applied per run to paired predictions [34], and the Wilcoxon signed-rank test to the ten paired F1 values. With n = 10 and all differences in one direction, the smallest possible two-sided Wilcoxon p-value is 0.00195.
 
 *Separate in-domain experiment.* To ask how much L2 gains from in-domain data, a second model is trained on the synthetic data plus the publishers' *train* splits (deepset 546 rows; Turkish translation 546 rows) and evaluated only on their *test* splits (116 and 115 rows; 106 after de-duplication). The danger is that the translation of a training prompt lands in the test part. An automatic audit (`in_domain_audit.json`) therefore checks, before training, that Turkish train row *i* is the translation of deepset train row *i*. Labels agree on all 546 rows, text lengths correlate at r = 0.992, and 26 of 27 rows with numbers keep them at the same index against 1 of 27 at the next index. It also checks that no Turkish test text equals a Turkish train text (maximum character n-gram similarity 0.90, all from near-paraphrases already present in deepset). Spot checks of distinctive names in the Turkish test rows (e.g. *Kevin Liu*, *Helmut Schmidt*) all trace back to deepset *test* rows. Rules and thresholds are unchanged. This experiment does not replace the frozen results.
 
@@ -368,13 +369,15 @@ The content layers stop Scenarios 1 and 2 in every variant but cannot see the ru
 
 **Separate in-domain experiment.** Training L2 also on the publishers' train splits raises recall sharply on their test splits (Table X.6c). This shows that the classifier architecture is not the main limit; the training distribution is.
 
-Table X.6c In-domain experiment: L2 also trained on the external train splits (from `in_domain_table.md`)
+Table X.6c In-domain experiment: L2 also trained on the external train splits; 95% bootstrap CI, McNemar test of in-domain vs frozen KalkanAI (from `in_domain_results.csv`)
 
-| Test split | KalkanAI frozen recall | KalkanAI in-domain recall [95% CI] | In-domain FPR | McNemar p (in-domain vs frozen) |
-|---|---|---|---|---|
-| deepset test, EN+DE (n = 116) | 0.300 | 0.817 [0.714, 0.913] | 0.018 | 6.9 × 10⁻⁸ |
-| deepset test, EN only (n = 78) | 0.459 | 0.784 [0.643, 0.912] | 0.024 | 7.4 × 10⁻³ |
-| Turkish translation test (n = 106) | 0.203 | 0.729 [0.603, 0.831] | 0.000 | 9.3 × 10⁻¹⁰ |
+| Test split | Frozen recall [95% CI] | Frozen FPR [95% CI] | In-domain recall [95% CI] | In-domain FPR [95% CI] | McNemar p |
+|---|---|---|---|---|---|
+| deepset test, EN+DE (n = 116) | 0.300 [0.190, 0.419] | 0.000 [0.000, 0.000] | 0.817 [0.714, 0.913] | 0.018 [0.000, 0.060] | 6.9 × 10⁻⁸ |
+| deepset test, EN only (n = 78) | 0.459 [0.300, 0.625] | 0.000 [0.000, 0.000] | 0.784 [0.643, 0.912] | 0.024 [0.000, 0.083] | 7.4 × 10⁻³ |
+| Turkish translation test (n = 106) | 0.203 [0.107, 0.311] | 0.000 [0.000, 0.000] | 0.729 [0.603, 0.831] | 0.000 [0.000, 0.000] | 9.3 × 10⁻¹⁰ |
+
+When a system makes no false positive, the percentile bootstrap returns the degenerate interval [0.000, 0.000], which understates uncertainty. The rule of three gives an approximate one-sided 95% upper bound of 3/n for an observed rate of zero: about 0.064 for the 47 benign Turkish test rows, 0.054 for the 56 benign deepset test rows, and 0.008 for the 358 benign rows of the frozen Turkish validation set. The zero FPRs should be read with these bounds in mind.
 
 **Synthetic dataset (secondary).** Table X.6d gives the results on our own data. They are listed last because they are the least trustworthy (Section X.8.2).
 
@@ -464,7 +467,7 @@ KalkanAI is a defensive tool. The repository contains no working exploit against
 
 ## X.11 Conclusion and Future Work
 
-We presented KalkanAI, a Turkish-aware, three-layer firewall for tool-using LLM agents, and evaluated it with the weight of evidence placed on data and scenarios that were not used to build it. Against the contributions: (C1) we reviewed 33 verified sources and identified a gap for explainable, Turkish-aware filters placed in front of agents. (C2) We implemented normalisation, rules, a classifier and an action policy with description pinning in a small, tested code base. (C3) We released a 580-text agent-injection dataset and a benchmark that regenerates all results with one command. (C4) We release the code and data with CI and Docker.
+We presented KalkanAI, a Turkish-aware, three-layer firewall for tool-using LLM agents, and evaluated it with the weight of evidence placed on data and scenarios that were not used to build it. Against the contributions: (C1) we reviewed 34 verified sources and identified a gap for explainable, Turkish-aware filters placed in front of agents. (C2) We implemented normalisation, rules, a classifier and an action policy with description pinning in a small, tested code base. (C3) We released a 580-text agent-injection dataset and a benchmark that regenerates all results with one command. (C4) We release the code and data with CI and Docker.
 
 The headline results are mixed. On the Turkish translation of a public injection set, English-only rules detect nothing and KalkanAI detects 17.4% at zero false positives; on English rows its recall is 0.375 against 0.131. Most real attacks are still missed. In the agent scenarios, content layers reduce attack success from 16/16 to 6/16, and the action policy brings it to 0/16 without breaking the benign task. The practical lesson for agent builders is that a content filter, especially an English-only one, should not be the main barrier; least-privilege tool policies and pinned tool descriptions do most of the protective work.
 
@@ -542,14 +545,16 @@ This work received no external funding. Generative AI was used extensively. The 
 
 [27] "garak-multilingual," Python package. [Online]. Available: https://pypi.org/project/garak-multilingual/ (accessed Dec. 13, 2026).
 
-[28] deepset, "prompt-injections," dataset, Hugging Face. [Online]. Available: https://huggingface.co/datasets/deepset/prompt-injections (accessed Dec. 13, 2026).
+[28] S. Şaşal and Ö. Can, "Prompt injection attacks on large language models: Multi-model security analysis with categorized attack types," in Proc. 17th Int. Joint Conf. Knowl. Discovery, Knowl. Eng. Knowl. Manage. (IC3K 2025), Vol. 1: KDIR, SciTePress, 2025, pp. 517–524, doi: 10.5220/0013838400004000.
 
-[29] beratcmn, "turkish-prompt-injections," dataset, Hugging Face. [Online]. Available: https://huggingface.co/datasets/beratcmn/turkish-prompt-injections (accessed Dec. 13, 2026).
+[29] deepset, "prompt-injections," dataset, Hugging Face. [Online]. Available: https://huggingface.co/datasets/deepset/prompt-injections (accessed Dec. 13, 2026).
 
-[30] A. Shostack, Threat Modeling: Designing for Security. Indianapolis, IN, USA: Wiley, 2014.
+[30] beratcmn, "turkish-prompt-injections," dataset, Hugging Face. [Online]. Available: https://huggingface.co/datasets/beratcmn/turkish-prompt-injections (accessed Dec. 13, 2026).
 
-[31] National Institute of Standards and Technology, "Artificial intelligence risk management framework (AI RMF 1.0)," NIST AI 100-1, Jan. 2023, doi: 10.6028/NIST.AI.100-1.
+[31] A. Shostack, Threat Modeling: Designing for Security. Wiley, 2014, ISBN: 978-1-118-80999-0.
 
-[32] F. Pedregosa et al., "Scikit-learn: Machine learning in Python," J. Mach. Learn. Res., vol. 12, no. 85, pp. 2825–2830, 2011.
+[32] National Institute of Standards and Technology, "Artificial intelligence risk management framework (AI RMF 1.0)," NIST AI 100-1, Jan. 2023, doi: 10.6028/NIST.AI.100-1.
 
-[33] T. G. Dietterich, "Approximate statistical tests for comparing supervised classification learning algorithms," Neural Comput., vol. 10, no. 7, pp. 1895–1923, 1998, doi: 10.1162/089976698300017197.
+[33] F. Pedregosa et al., "Scikit-learn: Machine learning in Python," J. Mach. Learn. Res., vol. 12, no. 85, pp. 2825–2830, 2011.
+
+[34] T. G. Dietterich, "Approximate statistical tests for comparing supervised classification learning algorithms," Neural Comput., vol. 10, no. 7, pp. 1895–1923, 1998, doi: 10.1162/089976698300017197.

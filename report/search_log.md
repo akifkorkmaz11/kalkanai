@@ -78,6 +78,7 @@ OWASP mapping note: LLM08:2026 "Hidden Context Exposure" (genai.owasp.org/llm202
 29. Pedregosa "Scikit-learn: Machine Learning in Python" JMLR 2011
 30. Shostack "Threat Modeling: Designing for Security" Wiley 2014 STRIDE ISBN
 31. "Low-Resource Languages Jailbreak GPT-4" arXiv 2310.02446
+32. Şaşal Can "Prompt Injection Attacks on Large Language Models: Multi-Model Security Analysis with Categorized Attack Types" SciTePress
 
 ## Totals (honest count for X.2.2)
 
@@ -93,3 +94,49 @@ OWASP mapping note: LLM08:2026 "Hidden Context Exposure" (genai.owasp.org/llm202
 - BrowseSafe (original), arXiv:2511.20597
 - Fine-tuned LLMs for prompt injection detection, arXiv:2410.21337
 - PromptSleuth, arXiv:2508.20890
+
+## Final verification table (numbering = report/chapter.md, 2026-12-13)
+
+Re-checked on request: [8] (MDPI header + Crossref, author lists identical),
+[9] (arXiv abstract page + arXiv API + DOI redirect), [28] added after
+Crossref + SciTePress check.
+
+| # | Authors | Title (short) | Year | Venue | DOI / URL | How verified |
+|---|---|---|---|---|---|---|
+| 1 | OWASP GenAI Security Project | OWASP Top 10 for LLM Applications 2026 | 2026 | Web standard | genai.owasp.org/top-10-for-llm-applications-2026/ | Official page read; all 10 IDs copied |
+| 2 | OWASP GenAI Security Project | OWASP Top 10 for Agentic Applications | 2025 | Web standard | genai.owasp.org (launch post 2025-12-09) | Search result on official site + ASI01 page |
+| 3 | OWASP Foundation | OWASP MCP Top 10 (MCP03:2025 Tool Poisoning) | 2025 | Web project (beta) | owasp.org/www-project-mcp-top-10/ | Search result on official site |
+| 4 | K. Greshake, S. Abdelnabi, S. Mishra, C. Endres, T. Holz, M. Fritz | Not what you've signed up for | 2023 | AISec '23 (ACM), pp. 79-90 | 10.1145/3605764.3623985 | Crossref record + arXiv 2302.12173 + dblp |
+| 5 | C. Huang, X. Huang, N. P. Tran, A. Milani Fard | MCP threat modeling ... tool poisoning | 2026 | J. Cybersecur. Priv. 6(3), 84 | 10.3390/jcp6030084 | MDPI article header read |
+| 6 | CSA AI Safety Initiative | MCP Tool Poisoning and Rug Pull Attacks | 2026 | White paper (6 May 2026) | labs.cloudsecurityalliance.org | Landing page + PDF in search results |
+| 7 | Z.-X. Yong, C. Menghini, S. H. Bach | Low-Resource Languages Jailbreak GPT-4 | 2023 | arXiv (NeurIPS SoLaR wksp) | arXiv:2310.02446 | arXiv record via search |
+| 8 | Ö. Aytaş, T. Şen, B. Diri, G. Biricik, M. A. Bayram | Benchmarking Prompt Injection Attacks on LLMs: Turkish ... | 2026 | Appl. Sci. 16(13), 6740 | 10.3390/app16136740 | MDPI header + Crossref (identical) |
+| 9 | C. Uysal, B. Birinci, S. O. Mutluergil, O. Çetin | Empirical Evaluation of PI ... Multilingual and Obfuscated | 2026 | arXiv; accepted AI-SS @ EDCC 2026 | arXiv:2606.29602 | arXiv abs + arXiv API + DOI redirect |
+| 10 | F. Perez, I. Ribeiro | Ignore Previous Prompt | 2022 | NeurIPS ML Safety Wksp | arXiv:2211.09527 | arXiv record via search |
+| 11 | Y. Liu, Y. Jia, R. Geng, J. Jia, N. Z. Gong | Formalizing and Benchmarking PI Attacks and Defenses | 2024 | USENIX Security, pp. 1831-1847 | usenix.org/conference/usenixsecurity24/presentation/liu-yupei | USENIX page via search |
+| 12 | A. Vassilev, A. Oprea, A. Fordyce, H. Anderson, X. Davies, M. Hamin | NIST AI 100-2e2025 Adversarial ML taxonomy | 2025 | NIST report | 10.6028/NIST.AI.100-2e2025 | csrc.nist.gov page via search |
+| 13 | MITRE | ATLAS, AML.T0051 LLM Prompt Injection | n.d. | Knowledge base | atlas.mitre.org | MITRE-hosted pages via search (ID only) |
+| 14 | R. Li, Z. Wang, Y. Yao, X.-Y. Li | MCP-ITP | 2026 | arXiv | arXiv:2601.07395 | arXiv record via search |
+| 15 | Z. Wang, Y. Gao, Y. Wang, S. Liu, H. Sun, H. Cheng, G. Shi, H. Du, X. Li | MCPTox | 2025 | arXiv (also AAAI 2026) | arXiv:2508.14925 | arXiv + AAAI OJS via search |
+| 16 | C. Huang, X. Huang, A. Milani Fard | Are AI-assisted Development Tools Immune to PI? | 2026 | arXiv | arXiv:2603.21642 | arXiv record via search |
+| 17 | E. Debenedetti, J. Zhang, M. Balunović, L. Beurer-Kellner, M. Fischer, F. Tramèr | AgentDojo | 2024 | NeurIPS D&B Track | proceedings.neurips.cc | NeurIPS proceedings page via search |
+| 18 | Q. Zhan, Z. Liang, Z. Ying, D. Kang | InjecAgent | 2024 | Findings of ACL, pp. 10471-10506 | aclanthology.org/2024.findings-acl.624 | ACL Anthology via search |
+| 19 | Y. Chen, K. Zhang, Y. Du, T. Li, M. Tenenholtz, K. Polley, J. Ma, D. Yarats, N. Li | BrowseSafe++ | 2026 | arXiv | arXiv:2610.17457 | arXiv abstract page read |
+| 20 | S. Chen, J. Piet, C. Sitawarin, D. Wagner | StruQ | 2025 | USENIX Security, pp. 2383-2400 | usenix.org/conference/usenixsecurity25/presentation/chen-sizhe | USENIX page via search |
+| 21 | K. Hines, G. Lopez, M. Hall, F. Zarfati, Y. Zunger, E. Kıcıman | Spotlighting | 2024 | arXiv | arXiv:2403.14720 | arXiv record via search |
+| 22 | C. Shi et al. (14 authors) | Lessons from Defending Gemini Against IPI | 2025 | arXiv | arXiv:2505.14534 | arXiv record via search |
+| 23 | S. Chennabasappa et al. (19 authors) | LlamaFirewall | 2025 | arXiv | arXiv:2505.03574 | arXiv record via search |
+| 24 | Meta | Llama Prompt Guard 2 86M (model card) | n.d. | Hugging Face | huggingface.co/meta-llama/Llama-Prompt-Guard-2-86M | Official model card read |
+| 25 | M. A. Rahman, H. Shahriar, F. Wu, A. Cuzzocrea | Applying Pre-trained Multilingual BERT ... | 2024 | AIBThings 2024, pp. 1-7 | arXiv:2409.13331 | arXiv + university repository via search |
+| 26 | L. Derczynski, E. Galinkin, J. Martin, S. Majumdar, N. Inie | garak | 2024 | arXiv | arXiv:2406.11036 | arXiv record via search |
+| 27 | (not stated) | garak-multilingual (Python package) | n.d. | PyPI | pypi.org/project/garak-multilingual/ | PyPI page via search |
+| 28 | S. Şaşal, Ö. Can | Prompt Injection Attacks on LLMs: Multi-Model Security Analysis ... | 2025 | IC3K/KDIR 2025 Vol. 1, pp. 517-524 | 10.5220/0013838400004000 | Crossref + SciTePress page (agree) |
+| 29 | deepset | prompt-injections (dataset) | n.d. | Hugging Face | huggingface.co/datasets/deepset/prompt-injections | Downloaded in Stage 3; checksum in SOURCES.md |
+| 30 | beratcmn | turkish-prompt-injections (dataset) | n.d. | Hugging Face | huggingface.co/datasets/beratcmn/turkish-prompt-injections | Downloaded in Stage 3; checksum in SOURCES.md |
+| 31 | A. Shostack | Threat Modeling: Designing for Security | 2014 | Wiley (book) | ISBN 978-1-118-80999-0 | Publisher/library records via search |
+| 32 | NIST | AI RMF 1.0 (NIST AI 100-1) | 2023 | NIST report | 10.6028/NIST.AI.100-1 | NIST record via search |
+| 33 | F. Pedregosa et al. | Scikit-learn: Machine Learning in Python | 2011 | JMLR 12(85), 2825-2830 | jmlr.org/papers/v12/pedregosa11a.html | JMLR page via search |
+| 34 | T. G. Dietterich | Approximate Statistical Tests ... | 1998 | Neural Comput. 10(7), 1895-1923 | 10.1162/089976698300017197 | Author PDF + mlanthology via search |
+
+Totals: 34 sources; dated 2023-2026: 25 (74%); undated online resources: 5; older method references: 4.
+Queries: 32 web searches (list above + Şaşal & Can); 10 page-reading tasks covering 17 pages.
