@@ -992,7 +992,7 @@ Next steps: native Turkish attack data, a multilingual transformer baseline, and
 Thank you. I am happy to take your questions.
 
 IF ASKED:
-- Code, synthetic data and results: MIT licence; v1.0 release archived on Zenodo with a DOI.
+- Code, synthetic data and results: MIT licence; v1.0 release archived on Zenodo, DOI 10.5281/zenodo.25161213.
 """)
     take = [("1", "English-only rules catch " + f"{b1_tr['tp']}/{b1_tr['attacks']}"
              " Turkish attacks", ATTACK),
