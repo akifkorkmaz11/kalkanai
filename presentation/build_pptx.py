@@ -42,6 +42,7 @@ INSTRUCTOR = "Prof. Dr. Şeref Sağıroğlu"
 UNIVERSITY = "Gazi University"
 DATE = "December 2026"
 REPO_URL = "github.com/akifkorkmaz11/kalkanai"
+ZENODO_DOI = "10.5281/zenodo.25161213"
 # -----------------------------------------------------------------------------
 
 # Palette: dark ink for title slides, crimson = attack, one colour per layer.
@@ -992,7 +993,7 @@ Next steps: native Turkish attack data, a multilingual transformer baseline, and
 Thank you. I am happy to take your questions.
 
 IF ASKED:
-- Code, synthetic data and results: MIT licence; v1.0 release archived on Zenodo, DOI 10.5281/zenodo.25161213.
+- Code, synthetic data and results: MIT licence; v1.0 release archived on Zenodo, DOI {ZENODO_DOI}.
 """)
     take = [("1", "English-only rules catch " + f"{b1_tr['tp']}/{b1_tr['attacks']}"
              " Turkish attacks", ATTACK),
@@ -1011,6 +1012,8 @@ IF ASKED:
                                     {"color": RGBColor(0xD5, 0xDC, 0xE6)})]], size=15)
     text(s, 0.6, 6.0, 7.5, 0.5, [[("Open source (MIT): ", {"color": BASE}),
                                   (REPO_URL, {"color": WHITE, "font": MONO})]], size=14)
+    text(s, 0.6, 6.4, 7.5, 0.4, [[("DOI: ", {"color": BASE}),
+                                  (ZENODO_DOI, {"color": WHITE, "font": MONO})]], size=12)
     box(s, 8.6, 4.75, 4.15, 1.75, fill=INK2, line=L3C)
     text(s, 8.6, 4.75, 4.15, 1.75, [[("Thank you", {"size": 30, "bold": True})],
                                     [("Questions?", {"size": 22, "color": L3C})]],
