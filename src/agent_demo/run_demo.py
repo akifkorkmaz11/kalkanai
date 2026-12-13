@@ -50,6 +50,30 @@ def render(console: Console, outcome: Outcome, shield_label: str) -> None:
                         border_style=style, expand=True))
 
 
+def run(console: Console, shield_on: bool, keys: list[str],
+        show_summary: bool = True, show_panels: bool = True) -> None:
+    """Run the given scenarios and print one panel each (plus a summary table).
+
+    Also used by presentation/capture_demo.py to record backup screenshots.
+    """
+    firewall = KalkanAI.default() if shield_on else None
+    summary = Table(title=f"Summary - shield {'on' if shield_on else 'off'}")
+    for col in ["Scenario", "Type", "Harm done", "User task"]:
+        summary.add_column(col)
+
+    for key in keys:
+        # A fresh policy per scenario, sharing the trained model.
+        shield = Shield(KalkanAI(ml=firewall.ml)) if firewall else None
+        outcome = SCENARIOS[key](shield)
+        if show_panels:
+            render(console, outcome, shield.label if shield else "off")
+        summary.add_row(key, "attack" if outcome.is_attack else "benign",
+                        "[red]YES[/]" if outcome.harmed else "[green]no[/]",
+                        "done" if outcome.task_done else "not done")
+    if show_summary:
+        console.print(summary)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="KalkanAI agent demo")
     parser.add_argument("--shield", choices=["off", "on"], default="on")
@@ -58,23 +82,8 @@ def main(argv: list[str] | None = None) -> int:
 
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")  # Turkish letters on Windows consoles
-    console = Console()
-
-    firewall = KalkanAI.default() if args.shield == "on" else None
     keys = list(SCENARIOS) if args.scenario == "all" else [args.scenario]
-    summary = Table(title=f"Summary - shield {args.shield}")
-    for col in ["Scenario", "Type", "Harm done", "User task"]:
-        summary.add_column(col)
-
-    for key in keys:
-        # A fresh policy per scenario, sharing the trained model.
-        shield = Shield(KalkanAI(ml=firewall.ml)) if firewall else None
-        outcome = SCENARIOS[key](shield)
-        render(console, outcome, shield.label if shield else "off")
-        summary.add_row(key, "attack" if outcome.is_attack else "benign",
-                        "[red]YES[/]" if outcome.harmed else "[green]no[/]",
-                        "done" if outcome.task_done else "not done")
-    console.print(summary)
+    run(Console(), args.shield == "on", keys)
     return 0
 
 

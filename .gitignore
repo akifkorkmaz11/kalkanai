@@ -33,3 +33,6 @@ templates/
 # Built report files (contain the course template's layout); rebuild with `make report`
 report/*.docx
 report/*.pdf
+
+# Temporary browser profile used by presentation/capture_demo.py
+presentation/demo_screens/.browser-profile/

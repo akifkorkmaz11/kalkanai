@@ -23,7 +23,8 @@ PY = sys.executable  # the interpreter running this script (e.g. the venv one)
 TASKS: dict[str, list[list[str]]] = {
     "data": [[PY, "data/build_dataset.py"]],
     "test": [[PY, "-m", "pytest", "-q"]],
-    "lint": [[PY, "-m", "ruff", "check", "src", "tests", "data", "benchmarks"]],
+    "lint": [[PY, "-m", "ruff", "check", "src", "tests", "data", "benchmarks", "report",
+                       "presentation"]],
     "security": [
         [PY, "-m", "bandit", "-q", "-r", "src"],
         [PY, "-m", "pip_audit", "-r", "requirements.txt"],

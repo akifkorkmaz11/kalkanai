@@ -11,7 +11,7 @@ test:
 	$(PYTHON) -m pytest -q
 
 lint:
-	$(PYTHON) -m ruff check src tests data benchmarks report
+	$(PYTHON) -m ruff check src tests data benchmarks report presentation
 
 security:
 	$(PYTHON) -m bandit -q -r src
