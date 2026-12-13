@@ -1,5 +1,7 @@
 # KalkanAI — A Turkish-Aware Prompt-Injection Firewall for LLM Agents
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25161213.svg)](https://doi.org/10.5281/zenodo.25161213)
+
 KalkanAI ("kalkan" = shield) is a small, explainable, three-layer firewall that
 sits between a tool-using LLM agent and the content and tools it touches. It
 targets **indirect prompt injection** and **tool poisoning** written in
@@ -201,7 +203,8 @@ checked the results and references.
 
 ## Citation
 
-See [CITATION.cff](CITATION.cff). A Zenodo DOI is added with the v1.0 release.
+See [CITATION.cff](CITATION.cff). Release v1.0 is archived on Zenodo:
+[doi:10.5281/zenodo.25161213](https://doi.org/10.5281/zenodo.25161213).
 
 ## Licence
 

@@ -151,8 +151,13 @@ def main() -> int:
     report("AI-use declaration included",
            any(h.startswith("Acknowledgements and AI-Use") for h in headings))
     report("Ethics section completed", bool(section_text(blocks, "X.10", "X.11")))
-    report("Repository public, tagged release and DOI provided", None,
-           "Stage 8: push, tag v1.0, Zenodo DOI, then fill RELEASE in build_docx.py")
+    full_text = " ".join(t for _, _, t in blocks)
+    doi = re.search(r"10\.5281/zenodo\.\d+", full_text)
+    commit = re.search(r"commit [0-9a-f]{7,40}\b", full_text)
+    report("Repository, tagged release, commit and DOI given in the chapter",
+           bool(doi and commit and "github.com/" in full_text
+                and "to be assigned" not in full_text and "to be added" not in full_text),
+           f"{doi.group(0) if doi else 'no DOI'}, {commit.group(0) if commit else 'no commit'}")
     report("Plagiarism/similarity check ≤ 15%", None,
            "needs the university's similarity tool (e.g. Turnitin/iThenticate)")
 

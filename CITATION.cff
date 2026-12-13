@@ -23,4 +23,9 @@ keywords:
   - Model Context Protocol
   - Turkish
   - defence in depth
-# date-released and doi are filled in when the v1.0 release is archived on Zenodo.
+doi: 10.5281/zenodo.25161213
+date-released: 2026-12-13
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.25161213
+    description: "Zenodo archive of release v1.0"

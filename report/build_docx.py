@@ -56,8 +56,8 @@ CHAPTER_NUMBER = "X"          # replaces "X" in section numbers (X.1, Table X.1,
 # Filled in Stage 8, after the GitHub release and the Zenodo archive exist.
 RELEASE = {
     "REPO_URL": "https://github.com/akifkorkmaz11/kalkanai",
-    "ZENODO_DOI": "to be assigned at the v1.0 release",
-    "COMMIT": "to be added at the v1.0 release",
+    "ZENODO_DOI": "10.5281/zenodo.25161213",
+    "COMMIT": "ff0faa4",
 }
 # ===========================================================================
 

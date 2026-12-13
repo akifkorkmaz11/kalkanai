@@ -491,7 +491,7 @@ Future work: (1) collect native, consented Turkish agent-injection data and re-e
 |---|---|
 | Repository | {{REPO_URL}} |
 | Release | v1.0 (commit {{COMMIT}}) |
-| Archive DOI | {{ZENODO_DOI}} |
+| Archive DOI | {{ZENODO_DOI}} (https://doi.org/{{ZENODO_DOI}}) |
 | Licence | MIT (code and synthetic data); external datasets keep their original licences |
 | Reproduce all results | `pip install -r requirements.txt && make benchmark` (Windows: `python run.py benchmark`) |
 | Live demo | `make demo`, or `python src/agent_demo/run_demo.py --shield off\|on --scenario 1\|2\|3\|4\|B\|all` |
