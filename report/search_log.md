@@ -41,7 +41,7 @@ proceedings, OWASP GenAI site, dblp).
 | 30 | F. Pedregosa et al., "Scikit-learn: Machine Learning in Python," JMLR, 12(85), 2825-2830, 2011 | all | jmlr.org | OK |
 | 31 | A. Shostack, Threat Modeling: Designing for Security, Wiley, 2014, ISBN 978-1-118-80999-0 | all | publisher/library records | OK |
 | 32 | deepset, "prompt-injections" dataset, Hugging Face | URL, licence | data/external/SOURCES.md (Stage 3 fetch) | OK |
-| 33 | B. Çimen (beratcmn), "turkish-prompt-injections" dataset, Hugging Face | URL, licence | data/external/SOURCES.md (Stage 3 fetch) | OK; confirm uploader name on card before final |
+| 33 | beratcmn (Hugging Face user), "turkish-prompt-injections" dataset, Hugging Face | URL, licence | data/external/SOURCES.md (Stage 3 fetch) | OK; cite by HF user name only (real name not verified) |
 
 OWASP mapping note: LLM08:2026 "Hidden Context Exposure" (genai.owasp.org/llm2026/llm082026-hidden-context-exposure/) covers extraction of hidden system instructions. OWASP does NOT state it replaces LLM07:2025; we map our leak category to it by definition only.
 
@@ -83,7 +83,7 @@ OWASP mapping note: LLM08:2026 "Hidden Context Exposure" (genai.owasp.org/llm202
 
 - 31 web searches + 9 direct page reads, 2026-12-13.
 - Distinct candidate sources surfaced in results: counted when writing X.2.2 from this log.
-- Selected and verified: 33 (see table). 2023-2026: 29 of 33.
+- Selected and verified: 33 (see table). Dated 2023-2026: 24 of 33; 5 are undated online resources (OWASP MCP page counted as 2025; ATLAS, model card, garak-multilingual, two datasets undated); 4 older method references (1998, 2011, 2014, 2022).
 
 ## Candidate extra sources seen in results (not yet verified, not yet selected)
 
