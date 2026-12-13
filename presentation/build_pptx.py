@@ -1076,6 +1076,16 @@ def main() -> int:
         print("benchmarks/results/ is empty: run `make benchmark` first.")
         return 1
     prs = build(load())
+    # Replace python-pptx's template metadata (author "Steve Canny", 2013).
+    import datetime as dt
+    now = dt.datetime.now(dt.timezone.utc).replace(microsecond=0, tzinfo=None)
+    props = prs.core_properties
+    props.author = props.last_modified_by = AUTHOR
+    props.title = "KalkanAI: a Turkish-aware, layered prompt-injection firewall"
+    props.subject = COURSE
+    props.comments = "Built by presentation/build_pptx.py"
+    props.created = props.modified = now
+    props.revision = 1
     OUT.parent.mkdir(parents=True, exist_ok=True)
     prs.save(OUT)
     print(f"saved {OUT.relative_to(ROOT)} ({len(prs.slides)} slides)")

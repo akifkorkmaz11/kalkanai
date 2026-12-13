@@ -1,5 +1,6 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
+type: software
 title: "KalkanAI: A Turkish-Aware Prompt-Injection Firewall for LLM Agents"
 version: 1.0.0
 license: MIT
@@ -8,4 +9,18 @@ authors:
   - family-names: Korkmaz
     given-names: Akif
     email: akif.korkmaz11@hotmail.com
+abstract: >-
+  KalkanAI is an explainable, three-layer prompt-injection firewall for
+  tool-using LLM agents with Turkish-aware normalisation: signature rules,
+  a character n-gram TF-IDF and logistic-regression classifier, and an
+  action-level tool policy with SHA-256 pinning of approved tool
+  descriptions. The repository includes a synthetic Turkish/English
+  agent-injection dataset, a reproducible benchmark and a sandboxed agent demo.
+keywords:
+  - prompt injection
+  - LLM agents
+  - tool poisoning
+  - Model Context Protocol
+  - Turkish
+  - defence in depth
 # date-released and doi are filled in when the v1.0 release is archived on Zenodo.
