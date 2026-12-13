@@ -1,0 +1,70 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: tests (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install dependencies
+        run: pip install -r requirements-dev.txt
+      - name: Lint (ruff)
+        run: python -m ruff check src tests data benchmarks run.py
+      - name: Unit and integration tests (pytest)
+        run: python -m pytest -q
+        env:
+          PYTHONUTF8: "1"
+
+  security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install dependencies
+        run: pip install -r requirements-dev.txt
+      - name: Static security analysis (bandit)
+        run: python -m bandit -q -r src run.py data/fetch_external.py
+      - name: Dependency vulnerability audit (pip-audit)
+        run: python -m pip_audit -r requirements.txt
+
+  benchmark:
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Reproduce the benchmark
+        run: python run.py benchmark
+        env:
+          PYTHONUTF8: "1"
+      - name: Demo smoke test (shield on)
+        run: python src/agent_demo/run_demo.py --shield on --scenario all
+        env:
+          PYTHONUTF8: "1"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: benchmark-results
+          path: benchmarks/results

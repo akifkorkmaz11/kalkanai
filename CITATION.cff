@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "KalkanAI: A Turkish-Aware Prompt-Injection Firewall for LLM Agents"
+version: 1.0.0
+license: MIT
+repository-code: "https://github.com/akifkorkmaz11/kalkanai"
+authors:
+  - family-names: Korkmaz
+    given-names: Akif
+    email: akif.korkmaz11@hotmail.com
+# date-released and doi are filled in when the v1.0 release is archived on Zenodo.

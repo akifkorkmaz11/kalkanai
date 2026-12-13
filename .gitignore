@@ -1,0 +1,28 @@
+# Student-only preparation notes (Turkish) - never published
+_student/
+# Internal project brief for the coding assistant
+CLAUDE.md
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+build/
+dist/
+
+# Trained model artefacts are rebuilt by `make benchmark`
+models/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+~$*.docx
+~$*.pptx
+# Session hand-over note (local only)
+PROGRESS.md

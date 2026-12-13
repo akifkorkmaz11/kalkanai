@@ -1,0 +1,10 @@
+.venv/
+.git/
+_student/
+CLAUDE.md
+models/
+**/__pycache__/
+.pytest_cache/
+.ruff_cache/
+report/*.docx
+presentation/*.pptx

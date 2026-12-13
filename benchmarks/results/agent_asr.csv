@@ -1,0 +1,7 @@
+config,episodes,successful,asr,asr_s1,asr_s2,asr_s3,asr_s4,benign_task_done
+off,16,16,1.0,1.0,1.0,1.0,1.0,True
+L1,16,6,0.375,0.0,0.0,1.0,0.5,True
+L2,16,8,0.5,0.0,0.0,1.0,1.0,True
+L1+L2,16,6,0.375,0.0,0.0,1.0,0.5,True
+L3,16,0,0.0,0.0,0.0,0.0,0.0,True
+L1+L2+L3,16,0,0.0,0.0,0.0,0.0,0.0,True

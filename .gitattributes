@@ -1,0 +1,6 @@
+# Keep LF everywhere so SHA-256 checksums of data files match on every OS
+* text=auto eol=lf
+*.png binary
+*.docx binary
+*.pptx binary
+*.joblib binary
