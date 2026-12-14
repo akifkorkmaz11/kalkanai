@@ -191,7 +191,7 @@ Table X.3 Technology stack
 
 ### X.5.1 Development Environment
 
-Development used Python 3.12.7 in a virtual environment on Windows 11 with an Intel Core i7-13700H and 31.7 GB of RAM (Table X.5). All dependency versions are pinned. A cross-platform task runner (`python run.py <task>`) mirrors the Makefile targets, because `make` is not available by default on Windows. The same benchmark was re-run inside the Docker image on Linux: all 91 tests passed at that point (94 after the in-domain audit tests were added), and every metric matched the Windows run to within 10⁻⁹; only latency differed.
+Development used Python 3.12.7 in a virtual environment on Windows 11 with an Intel Core i7-13700H and 31.7 GB of RAM (Table X.5). All dependency versions are pinned. A cross-platform task runner (`python run.py <task>`) mirrors the Makefile targets, because `make` is not available by default on Windows. The same benchmark was re-run inside the Docker image on Linux: all 91 tests passed at that point (the v1.0 release has 96), and every metric matched the Windows run to within 10⁻⁹; only latency differed.
 
 ### X.5.2 Development Phases
 
@@ -277,7 +277,7 @@ def verify_tool(self, name, description):
 - **Shortcut removal.** Addresses and URLs are stripped from classifier input after we found that the model had learned the `.test` domain of the synthetic data as an attack cue.
 - **Static analysis and dependencies.** `ruff` (lint) and `bandit` (security) report no issues; `pip-audit` found a known vulnerability in the pinned pytest version (PYSEC-2026-1845), which was fixed by upgrading. Invisible Unicode characters in our own test strings were replaced by `\uXXXX` escapes after bandit flagged them (trojan-source check).
 - **Secrets.** The repository contains no secrets; every "secret" in data and demo is a fake `CANARY-` token, and all domains use the reserved `.test` TLD.
-- **Tests.** 94 unit and integration tests (pytest) cover normalisation, each layer, the façade, the policy, the dataset, statistics, the agent demo and the in-domain split audit. CI runs them on Linux, Windows and macOS, together with ruff, bandit, pip-audit, the benchmark and the demo.
+- **Tests.** 96 unit and integration tests (pytest) cover normalisation, each layer, the façade, the policy, the dataset, statistics, the agent demo, the in-domain split audit and the slide-deck build. CI runs them on Linux, Windows and macOS, together with ruff, bandit, pip-audit, the benchmark and the demo.
 
 ## X.6 Benchmark Methodology
 
@@ -499,7 +499,7 @@ Future work: (1) collect native, consented Turkish agent-injection data and re-e
 
 ## Acknowledgements and AI-Use Declaration
 
-This work received no external funding. Generative AI was used extensively. The code, tests, dataset generator, benchmark scripts and a first draft of this chapter were produced with Claude Code (Anthropic) under the student author's direction. The author checked the outputs as follows: (i) the full test suite (94 tests), the linters and the security scanners were run after each development phase; (ii) all results were regenerated from a single command, and the benchmark was re-run in a separate Docker environment with identical metrics; (iii) every reference was verified on the publisher's or preprint server's own page, and the query log is in the repository; (iv) every number in this chapter was copied from the generated result files; (v) the author read and revised the text and is responsible for its content. The AI tool is not an author.
+This work received no external funding. Generative AI was used extensively. The code, tests, dataset generator, benchmark scripts and a first draft of this chapter were produced with Claude Code (Anthropic) under the student author's direction. The author checked the outputs as follows: (i) the full test suite (96 tests), the linters and the security scanners were run after each development phase; (ii) all results were regenerated from a single command, and the benchmark was re-run in a separate Docker environment with identical metrics; (iii) every reference was verified on the publisher's or preprint server's own page, and the query log is in the repository; (iv) every number in this chapter was copied from the generated result files; (v) the author read and revised the text and is responsible for its content. The AI tool is not an author.
 
 ## References
 
