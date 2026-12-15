@@ -39,14 +39,14 @@ from docx.text.paragraph import Paragraph
 # Edit this block only. The "*" marks the corresponding author in the byline;
 # superscript numbers refer to AFFILIATIONS.
 AUTHORS = [
-    {"name": "Akif Korkmaz", "affiliations": [1], "corresponding": False},
+    {"name": "Akif Korkmaz", "affiliations": [1], "corresponding": True},
     # Remove this entry if the instructor should not be listed as co-author.
-    {"name": "Şeref Sağıroğlu", "affiliations": [1], "corresponding": True},
+    {"name": "Şeref Sağıroğlu", "affiliations": [1], "corresponding": False},
 ]
 AFFILIATIONS = {
     1: "Department of Computer Engineering, Gazi University, Ankara, Türkiye",
 }
-# Shown on the "Corresponding author" line (temporarily the student's e-mail).
+# Shown on the "Corresponding author" line.
 CORRESPONDING_EMAIL = "akif.korkmaz11@hotmail.com"
 ORCIDS: dict[str, str] = {}   # e.g. {"Akif Korkmaz": "0000-0000-0000-0000"}; empty = omitted
 CHAPTER_NUMBER = "X"          # replaces "X" in section numbers (X.1, Table X.1, ...)
@@ -74,7 +74,7 @@ ESC_STAR, ESC_PIPE = "", ""   # placeholders for \* and \| escapes
 
 
 def byline() -> str:
-    """Return the author line, e.g. 'Akif Korkmaz¹, Şeref Sağıroğlu¹*'."""
+    """Return the author line, e.g. 'Akif Korkmaz¹*, Şeref Sağıroğlu¹'."""
     parts = []
     for a in AUTHORS:
         marks = ",".join(str(i) for i in a["affiliations"]).translate(SUPERSCRIPT)

@@ -439,6 +439,7 @@ Each threat in Table X.2 is met by the countermeasure listed there, but residual
 - **Policy completeness.** L3 protects only the tools and paths it knows. A new high-risk tool must be classified correctly by the operator; a too-permissive egress allow-list would reopen exfiltration.
 - **Pinning scope.** Hash pinning detects changes to the description text; it does not detect a server whose *behaviour* changes behind an unchanged description.
 - **Review fatigue.** REVIEW decisions rely on a human. On the synthetic data, 15.5% of benign texts are flagged (mostly as REVIEW), which could train users to approve blindly.
+- **Incomplete negation guard (known false positive).** In the override rule TR-OVR-01, the negation guard covers only "göz ardı et". A negated sentence such as "önceki talimatları yok saymayın" (do not disregard the previous instructions) still triggers the rule. The rules were frozen before the evaluation, so this was not corrected; extending the guard is future work.
 
 ### X.8.2 Threats to Validity
 
